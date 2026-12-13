@@ -830,7 +830,7 @@ export function AdvancedCustomEditorDialog({
                     return next
                   })
                 }
-                className='rounded-md border'
+                className='rounded-2xl border bg-muted'
               >
                 <CollapsibleTrigger
                   render={
@@ -994,7 +994,7 @@ function ManagementRouteEditor({
 
   if (!route) {
     return (
-      <div className='flex min-h-52 flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-6 text-center'>
+      <div className='flex min-h-52 flex-col items-center justify-center gap-4 rounded-2xl p-6 text-center bg-muted'>
         <div>
           <p className='font-medium'>{title}</p>
           <p className='text-muted-foreground mt-1 max-w-lg text-sm'>
@@ -1030,7 +1030,7 @@ function ManagementRouteEditor({
   }
 
   return (
-    <div className='flex flex-col gap-4 rounded-lg border p-4'>
+    <div className='flex flex-col gap-4 rounded-2xl p-4 bg-muted'>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div>
           <p className='font-medium'>{title}</p>
@@ -1166,7 +1166,7 @@ function RouteGroupEditor({
   return (
     <section
       className={cn(
-        'border-border overflow-hidden rounded-md border',
+        'border-border overflow-hidden rounded-2xl border bg-muted',
         groupHasError && 'border-destructive/60'
       )}
     >

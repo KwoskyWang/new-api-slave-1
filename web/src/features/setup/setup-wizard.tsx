@@ -332,7 +332,7 @@ export function SetupWizard() {
                 return (
                   <li
                     key={step.titleKey}
-                    className={cn('rounded-xl border p-3', {
+                    className={cn('rounded-2xl p-3 bg-muted', {
                       'border-primary ring-primary/20 ring-2': isActive,
                       'border-primary/40 bg-primary/5':
                         !isActive && isCompleted,
@@ -342,7 +342,7 @@ export function SetupWizard() {
                     <div className='flex items-start gap-3'>
                       <span
                         className={cn(
-                          'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
+                          'flex size-6 items-center justify-center rounded-lg text-xs font-semibold bg-muted',
                           isActive || isCompleted
                             ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-muted-foreground/40 text-muted-foreground'

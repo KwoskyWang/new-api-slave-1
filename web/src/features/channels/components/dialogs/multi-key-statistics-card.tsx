@@ -27,7 +27,7 @@ type StatisticsCardProps = {
 export function StatisticsCard({ label, count, total }: StatisticsCardProps) {
   const { t } = useTranslation()
   return (
-    <div className='rounded-md border p-3'>
+    <div className='rounded-2xl p-3 bg-muted'>
       <div className='text-muted-foreground mb-1 text-xs font-medium'>
         {label}
       </div>

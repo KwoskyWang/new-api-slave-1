@@ -435,7 +435,7 @@ export function MultiSelect(props: MultiSelectProps) {
                     <>
                       <HugeiconsIcon
                         icon={Add01Icon}
-                        strokeWidth={2}
+                        strokeWidth={1.5}
                         className='text-muted-foreground'
                         aria-hidden='true'
                       />

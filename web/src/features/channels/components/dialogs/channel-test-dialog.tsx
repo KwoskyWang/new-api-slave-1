@@ -1371,7 +1371,7 @@ function FailureDetailsSheet({
                 <div className='text-muted-foreground text-xs font-medium'>
                   {t('Details')}
                 </div>
-                <pre className='bg-muted/30 text-muted-foreground m-0 max-w-full rounded-md border p-3 text-xs leading-relaxed wrap-break-word whitespace-pre-wrap'>
+                <pre className='bg-muted/30 text-muted-foreground m-0 max-w-full rounded-2xl p-3 text-xs leading-relaxed wrap-break-word whitespace-pre-wrap'>
                   {details.details}
                 </pre>
               </section>
@@ -1383,7 +1383,7 @@ function FailureDetailsSheet({
                 onClick={() => copyToClipboard(details.details)}
               >
                 {copiedText === details.details ? (
-                  <Check className='mr-2 h-4 w-4 text-green-600' />
+                  <Check className='mr-2 h-4 w-4 text-success' />
                 ) : (
                   <Copy className='mr-2 h-4 w-4' />
                 )}

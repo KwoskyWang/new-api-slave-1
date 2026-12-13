@@ -871,7 +871,7 @@ export const ModelPricingEditorPanel = forwardRef<
   return (
     <div
       className={cn(
-        'bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border',
+        'bg-muted flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border',
         className
       )}
     >
@@ -982,7 +982,7 @@ export const ModelPricingEditorPanel = forwardRef<
                     </TabsList>
 
                     {pricingMode !== 'tiered_expr' && (
-                      <Alert className='border-amber-500/40 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-100'>
+                      <Alert className='border-warning/40 bg-warning/10 p-4 text-warning'>
                         <AlertTriangle aria-hidden='true' className='size-5' />
                         <AlertDescription className='space-y-3 text-sm text-inherit'>
                           <p className='font-medium'>
@@ -1075,7 +1075,7 @@ export const ModelPricingEditorPanel = forwardRef<
                         <Field
                           className={cn(
                             'min-w-0',
-                            embedded && 'rounded-lg border p-3'
+                            embedded && 'rounded-2xl p-3 bg-muted'
                           )}
                         >
                           <FieldLabel htmlFor={promptPriceId}>
@@ -1186,7 +1186,7 @@ export const ModelPricingEditorPanel = forwardRef<
 
               <aside
                 aria-label={t('Preview')}
-                className='bg-muted/20 min-w-0 rounded-lg border @min-[960px]/pricing-editor:sticky @min-[960px]/pricing-editor:top-0'
+                className='bg-muted/20 min-w-0 rounded-2xl @min-[960px]/pricing-editor:sticky @min-[960px]/pricing-editor:top-0'
               >
                 <div className='border-b px-3 py-2'>
                   <div className='text-sm font-medium'>

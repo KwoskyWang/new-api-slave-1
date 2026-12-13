@@ -143,7 +143,7 @@ export function NumericSpinnerInput({
       <div
         onBlur={handleControlBlur}
         className={cn(
-          'group/spinner border-input inline-flex h-7 items-center gap-0 rounded-md border transition-colors',
+          'group/spinner border-input inline-flex h-7 items-center gap-0 rounded-full transition-colors bg-muted',
           !disabled && 'hover:bg-muted/60',
           editing && 'bg-muted/60 ring-primary/30 ring-1'
         )}

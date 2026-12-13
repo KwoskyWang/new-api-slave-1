@@ -308,7 +308,7 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             (detail?.source ? (
               <JavaScriptViewer
                 value={detail.source}
-                className='bg-muted/20 h-full min-h-48 overflow-hidden rounded-lg border'
+                className='bg-muted/20 h-full min-h-48 overflow-hidden rounded-2xl border'
               />
             ) : (
               <EmptyState title={t('No source available')} />

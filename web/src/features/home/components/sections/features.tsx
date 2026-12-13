@@ -46,14 +46,14 @@ export function Features(_props: FeaturesProps) {
         'Optimized network architecture ensures millisecond response times'
       ),
       span: 'md:col-span-2',
-      icon: <Zap className='size-4 text-blue-400' />,
+      icon: <Zap className='size-4 text-primary' />,
       visual: (
         <div className='mt-4 grid grid-cols-3 gap-2'>
           {['OpenAI', 'Claude', 'Gemini', 'DeepSeek', 'Qwen', 'Llama'].map(
             (name) => (
               <div
                 key={name}
-                className='border-border/30 bg-muted/20 text-muted-foreground flex items-center justify-center rounded-lg border px-3 py-2 text-xs transition-colors duration-300 hover:border-blue-500/30 hover:bg-blue-500/5'
+                className='bg-background text-muted-foreground hover:text-foreground flex items-center justify-center rounded-xl px-3 py-2.5 text-xs font-medium transition-colors duration-300'
               >
                 {name}
               </div>
@@ -70,17 +70,17 @@ export function Features(_props: FeaturesProps) {
         'Enterprise-grade security with comprehensive permission management'
       ),
       span: 'md:col-span-1',
-      icon: <Shield className='size-4 text-emerald-400' />,
+      icon: <Shield className='size-4 text-success' />,
       visual: (
         <div className='mt-4 flex items-center justify-center'>
           <div className='relative'>
-            <div className='flex size-16 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/5'>
+            <div className='flex size-16 items-center justify-center rounded-2xl bg-background'>
               <Shield
-                className='size-7 text-emerald-500/70'
+                className='size-7 text-success/70'
                 strokeWidth={1.5}
               />
             </div>
-            <div className='absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-500'>
+            <div className='absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-success'>
               <svg
                 className='size-2.5 text-white'
                 fill='none'
@@ -105,7 +105,7 @@ export function Features(_props: FeaturesProps) {
       title: t('Global Coverage'),
       desc: t('Multi-region deployment for stable global access'),
       span: 'md:col-span-1',
-      icon: <Globe className='size-4 text-violet-400' />,
+      icon: <Globe className='size-4 text-primary' />,
       visual: (
         <div className='mt-4 space-y-2'>
           {[t('Load Balancing'), t('Rate Limiting'), t('Cost Tracking')].map(
@@ -114,8 +114,8 @@ export function Features(_props: FeaturesProps) {
                 <div
                   className={`flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${
                     i === 1
-                      ? 'border border-blue-500/30 bg-blue-500/20 text-blue-500'
-                      : 'border-border/40 bg-muted text-muted-foreground border'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-background text-muted-foreground'
                   }`}
                 >
                   {i + 1}
@@ -134,21 +134,21 @@ export function Features(_props: FeaturesProps) {
       title: t('Developer Friendly'),
       desc: t('Compatible API routes for common AI application workflows'),
       span: 'md:col-span-2',
-      icon: <Code className='size-4 text-amber-400' />,
+      icon: <Code className='size-4 text-primary' />,
       visual: (
         <div className='mt-4 flex items-center gap-3'>
           <div className='flex -space-x-2'>
             {['API', 'SDK', 'CLI', 'Docs'].map((n) => (
               <div
                 key={n}
-                className='border-background from-muted to-muted/60 text-muted-foreground flex size-8 items-center justify-center rounded-full border-2 bg-gradient-to-br text-[9px] font-bold'
+                className='border-muted bg-background text-muted-foreground flex size-8 items-center justify-center rounded-full border-2 text-[9px] font-bold'
               >
                 {n}
               </div>
             ))}
           </div>
           <div className='text-muted-foreground flex items-center gap-1.5 text-xs'>
-            <Code className='size-3.5 text-blue-500' />
+            <Code className='size-3.5 text-primary' />
             {t('Multi-protocol Compatible')}
           </div>
         </div>
@@ -158,57 +158,61 @@ export function Features(_props: FeaturesProps) {
 
   const additionalFeatures = [
     {
-      icon: <Gauge className='size-5' strokeWidth={1.5} />,
+      icon: <Gauge className='size-9' strokeWidth={1.25} />,
       title: t('High Performance'),
       desc: t('Support for high concurrency with automatic load balancing'),
     },
     {
-      icon: <DollarSign className='size-5' strokeWidth={1.5} />,
+      icon: <DollarSign className='size-9' strokeWidth={1.25} />,
       title: t('Transparent Billing'),
       desc: t('Pay-as-you-go with real-time usage monitoring'),
     },
     {
-      icon: <Users className='size-5' strokeWidth={1.5} />,
+      icon: <Users className='size-9' strokeWidth={1.25} />,
       title: t('Team Collaboration'),
       desc: t('Multi-user management with flexible permission allocation'),
     },
     {
-      icon: <HeartHandshake className='size-5' strokeWidth={1.5} />,
+      icon: <HeartHandshake className='size-9' strokeWidth={1.25} />,
       title: t('Open Source'),
       desc: t('Community driven, self-hosted, and extensible'),
     },
   ]
 
   return (
-    <section className='relative z-10 px-6 py-24 md:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 max-w-lg'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
+    <section className='relative z-10 px-6 py-20 md:py-28'>
+      <div className='mx-auto max-w-[1200px]'>
+        <AnimateInView className='mb-12 max-w-2xl md:mb-16'>
+          <p className='text-primary mb-2 text-xs font-semibold tracking-wide uppercase'>
             {t('Core Features')}
           </p>
-          <h2 className='text-2xl leading-tight font-bold tracking-tight md:text-3xl'>
+          <h2 className='text-3xl leading-[1.1] font-bold tracking-[-0.035em] md:text-5xl'>
             {t('Built for developers,')}
             <br />
             {t('designed for scale')}
           </h2>
         </AnimateInView>
 
-        {/* Bento grid */}
-        <div className='border-border/40 bg-border/40 grid gap-px overflow-hidden rounded-xl border md:grid-cols-3'>
+        <div className='grid gap-4 md:grid-cols-3'>
           {features.map((f, i) => (
             <AnimateInView
               key={f.id}
               delay={i * 100}
               animation='scale-in'
-              className={`bg-background group hover:bg-muted/20 p-7 transition-colors duration-300 md:p-8 ${f.span}`}
+              className={`border-border/70 bg-card group rounded-xl border p-6 transition-colors hover:border-border md:p-7 ${f.span}`}
             >
-              <div className='mb-3 flex items-center gap-3'>
-                <span className='border-border/40 bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-md border text-[10px] font-semibold tabular-nums'>
+              <div className='mb-3 flex items-center gap-2.5'>
+                <span className='bg-background flex size-8 items-center justify-center rounded-full'>
+                  {f.icon}
+                </span>
+                <span className='text-muted-foreground text-sm tabular-nums'>
                   {f.num}
                 </span>
-                <h3 className='text-sm font-semibold'>{f.title}</h3>
               </div>
-              <p className='text-muted-foreground text-sm leading-relaxed'>
+              <h3 className='text-lg font-semibold tracking-[-0.02em]'>
+                {f.title}
+              </h3>
+              <p className='text-muted-foreground mt-1.5 text-sm leading-relaxed'>
                 {f.desc}
               </p>
               {f.visual}
@@ -216,8 +220,7 @@ export function Features(_props: FeaturesProps) {
           ))}
         </div>
 
-        {/* Additional features row */}
-        <div className='mt-12 grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-12'>
+        <div className='mt-20 grid grid-cols-2 gap-10 md:mt-28 md:grid-cols-4 md:gap-12'>
           {additionalFeatures.map((f, i) => (
             <AnimateInView
               key={f.title}
@@ -225,11 +228,13 @@ export function Features(_props: FeaturesProps) {
               animation='fade-up'
               className='flex flex-col items-center text-center'
             >
-              <div className='text-muted-foreground border-border/50 bg-muted/30 group-hover:text-foreground mb-3 flex size-12 items-center justify-center rounded-xl border transition-colors'>
+              <div className='text-primary mb-4 flex size-14 items-center justify-center'>
                 {f.icon}
               </div>
-              <h3 className='mb-1.5 text-sm font-semibold'>{f.title}</h3>
-              <p className='text-muted-foreground max-w-[200px] text-xs leading-relaxed'>
+              <h3 className='mb-2 text-lg font-semibold tracking-tight'>
+                {f.title}
+              </h3>
+              <p className='text-muted-foreground max-w-[220px] text-sm leading-snug'>
                 {f.desc}
               </p>
             </AnimateInView>

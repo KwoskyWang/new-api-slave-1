@@ -74,7 +74,7 @@ export function SourceDiff(props: SourceDiffProps) {
     return (
       <p
         role='status'
-        className='text-muted-foreground rounded-md border px-3 py-6 text-center text-sm'
+        className='text-muted-foreground rounded-2xl px-3 py-6 text-center text-sm bg-muted'
       >
         {props.emptyText ?? t('No source changes')}
       </p>
@@ -84,7 +84,7 @@ export function SourceDiff(props: SourceDiffProps) {
   return (
     <div
       className={cn(
-        'max-h-96 overflow-auto rounded-md border font-mono text-xs',
+        'max-h-96 overflow-auto rounded-2xl font-mono text-xs bg-muted',
         props.className
       )}
       aria-label={props.label ?? t('Source diff')}
@@ -94,10 +94,10 @@ export function SourceDiff(props: SourceDiffProps) {
         let color = ''
         if (line.kind === 'added') {
           prefix = '+'
-          color = 'bg-green-500/10 text-green-700 dark:text-green-300'
+          color = 'bg-success/10 text-success'
         } else if (line.kind === 'removed') {
           prefix = '-'
-          color = 'bg-red-500/10 text-red-700 dark:text-red-300'
+          color = 'bg-destructive/10 text-destructive'
         }
         return (
           <div key={line.id} className={`px-3 whitespace-pre ${color}`}>

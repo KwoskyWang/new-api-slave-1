@@ -170,7 +170,7 @@ function Calendar({
             return (
               <HugeiconsIcon
                 icon={ArrowLeftIcon}
-                strokeWidth={2}
+                strokeWidth={1.5}
                 className={cn('size-4', className)}
                 {...props}
               />
@@ -181,7 +181,7 @@ function Calendar({
             return (
               <HugeiconsIcon
                 icon={ArrowRightIcon}
-                strokeWidth={2}
+                strokeWidth={1.5}
                 className={cn('size-4', className)}
                 {...props}
               />
@@ -191,7 +191,7 @@ function Calendar({
           return (
             <HugeiconsIcon
               icon={ArrowDownIcon}
-              strokeWidth={2}
+              strokeWidth={1.5}
               className={cn('size-4', className)}
               {...props}
             />

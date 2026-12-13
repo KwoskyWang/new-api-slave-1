@@ -72,7 +72,7 @@ function ModelCategory(props: ModelCategoryProps) {
   const allSelected = selectedCount === props.models.length
 
   return (
-    <Collapsible defaultOpen className='@container rounded-lg border'>
+    <Collapsible defaultOpen className='@container rounded-2xl border bg-muted'>
       <div className='flex items-center gap-3 px-3'>
         <Checkbox
           aria-label={t('Select all models in {{category}}', {
@@ -148,7 +148,7 @@ function ModelCategory(props: ModelCategoryProps) {
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <Info className='size-3.5 shrink-0 text-amber-500' />
+                      <Info className='size-3.5 shrink-0 text-warning' />
                     }
                   />
                   <TooltipContent>

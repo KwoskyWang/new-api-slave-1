@@ -49,8 +49,8 @@ export function PluginSourcePicker(props: PluginSourcePickerProps) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors',
-        isDragActive ? 'border-primary bg-primary/5' : 'bg-muted/20'
+        'flex flex-col items-center gap-2 rounded-2xl px-4 py-6 text-center transition-colors bg-muted',
+        isDragActive ? 'border-primary/40 bg-primary/5' : 'bg-muted/20'
       )}
       onDragOver={(event) => {
         event.preventDefault()

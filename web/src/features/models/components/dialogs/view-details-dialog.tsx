@@ -205,7 +205,7 @@ export function ViewDetailsDialog({
         {showDetailsContent ? (
           <>
             <div className='grid gap-3 sm:grid-cols-2'>
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground text-xs'>
                   {t('Status')}
                 </div>
@@ -213,7 +213,7 @@ export function ViewDetailsDialog({
                   {String(details?.status ?? '-')}
                 </div>
               </div>
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground text-xs'>
                   {t('Hardware')}
                 </div>
@@ -222,7 +222,7 @@ export function ViewDetailsDialog({
                   {String(details?.hardware_name ?? '')}
                 </div>
               </div>
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground text-xs'>
                   {t('Total GPUs')}
                 </div>
@@ -230,7 +230,7 @@ export function ViewDetailsDialog({
                   {String(details?.total_gpus ?? details?.hardware_qty ?? '-')}
                 </div>
               </div>
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground text-xs'>
                   {t('Containers')}
                 </div>
@@ -239,7 +239,7 @@ export function ViewDetailsDialog({
             </div>
 
             {locations.length ? (
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground text-xs'>
                   {t('Locations')}
                 </div>
@@ -254,7 +254,7 @@ export function ViewDetailsDialog({
             ) : null}
 
             {containers.length ? (
-              <div className='rounded-lg border p-3'>
+              <div className='rounded-2xl p-3 bg-muted'>
                 <div className='text-muted-foreground mb-2 text-xs'>
                   {t('Containers')}
                 </div>
@@ -271,7 +271,7 @@ export function ViewDetailsDialog({
                     return (
                       <div
                         key={id}
-                        className='flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2'
+                        className='flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 bg-muted'
                       >
                         <div className='min-w-0'>
                           <div className='truncate font-mono text-sm'>{id}</div>
@@ -296,7 +296,7 @@ export function ViewDetailsDialog({
               </div>
             ) : null}
 
-            <Collapsible className='rounded-lg border p-3'>
+            <Collapsible className='rounded-2xl p-3 bg-muted'>
               <CollapsibleTrigger className='cursor-pointer text-sm font-medium'>
                 {t('Raw JSON')}
               </CollapsibleTrigger>

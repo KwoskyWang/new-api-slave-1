@@ -157,7 +157,7 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
               {index > 0 && (
                 <HugeiconsIcon
                   icon={ArrowRight01Icon}
-                  strokeWidth={2}
+                  strokeWidth={1.5}
                   aria-hidden='true'
                   data-slot='global-auto-order-connector'
                   className='text-muted-foreground size-3.5 shrink-0'
@@ -166,7 +166,7 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
               <span
                 data-slot='global-auto-order-chip'
                 title={option.desc}
-                className='bg-muted/30 flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1'
+                className='bg-muted/30 flex min-w-0 items-center gap-1.5 rounded-2xl px-2 py-1'
               >
                 <span
                   data-slot='global-auto-order-index'

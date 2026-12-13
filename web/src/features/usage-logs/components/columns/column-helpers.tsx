@@ -141,11 +141,11 @@ export function createDurationColumn<T>(config: {
 
       const durationBgMap: Record<string, string> = {
         success:
-          'border border-emerald-200/40 bg-emerald-50/35 !text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-950/15 dark:!text-emerald-400',
+          'border border-success/40 bg-success/35 !text-success bg-success/15 dark:!text-success',
         warning:
-          'border border-amber-200/45 bg-amber-50/35 !text-amber-600 dark:border-amber-900/40 dark:bg-amber-950/15 dark:!text-amber-400',
+          'border border-warning/45 bg-warning/35 !text-warning border-warning/40 bg-warning/15 dark:!text-warning',
         danger:
-          'border border-rose-200/50 bg-rose-50/35 !text-red-600 dark:border-rose-900/40 dark:bg-rose-950/15 dark:!text-red-400',
+          'border border-destructive/50 bg-destructive/35 !text-destructive border-destructive/40 bg-destructive/15 dark:!text-destructive',
       }
 
       return (
@@ -231,7 +231,7 @@ export function createFailReasonColumn<T>(config: {
             onClick={() => setDialogOpen(true)}
             title={cellTitle}
           >
-            <span className='truncate leading-snug text-red-600 group-hover:underline dark:text-red-400'>
+            <span className='truncate leading-snug text-destructive group-hover:underline'>
               {failReason}
             </span>
           </button>
@@ -267,7 +267,7 @@ export function createProgressColumn<T>(config: {
         return <span className='text-muted-foreground/60 text-xs'>-</span>
       }
       return (
-        <span className='border-border/60 bg-muted/30 inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs'>
+        <span className='border-border/60 bg-muted/30 inline-flex items-center rounded-full px-1.5 py-0.5 font-mono text-xs'>
           {progress}
         </span>
       )

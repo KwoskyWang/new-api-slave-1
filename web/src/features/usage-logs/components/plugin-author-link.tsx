@@ -51,7 +51,7 @@ export function PluginAuthorLink(props: PluginAuthorLinkProps) {
         <HugeiconsIcon
           icon={LinkSquare01Icon}
           className='size-3 shrink-0'
-          strokeWidth={2}
+          strokeWidth={1.5}
           aria-hidden='true'
         />
       </a>

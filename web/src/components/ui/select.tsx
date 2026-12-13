@@ -77,7 +77,7 @@ function SelectTrigger({
         render={
           <HugeiconsIcon
             icon={UnfoldMoreIcon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             className='text-muted-foreground pointer-events-none size-4'
           />
         }
@@ -179,7 +179,7 @@ function SelectItem({
       >
         <HugeiconsIcon
           icon={Tick02Icon}
-          strokeWidth={2}
+          strokeWidth={1.5}
           className='pointer-events-none'
         />
       </SelectPrimitive.ItemIndicator>
@@ -213,7 +213,7 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={1.5} />
     </SelectPrimitive.ScrollUpArrow>
   )
 }
@@ -231,7 +231,7 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={1.5} />
     </SelectPrimitive.ScrollDownArrow>
   )
 }

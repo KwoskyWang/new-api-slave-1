@@ -413,7 +413,7 @@ export function ModelSquareOrderDialog(props: ModelSquareOrderDialogProps) {
                 {previewRows.map((row, index) => (
                   <li
                     key={row.model.model_name}
-                    className='flex min-w-0 items-center gap-2 rounded-lg border p-2'
+                    className='flex min-w-0 items-center gap-2 rounded-2xl p-2 bg-muted'
                   >
                     <span className='text-muted-foreground w-7 shrink-0 text-center text-sm tabular-nums'>
                       {rankOffset + index + 1}

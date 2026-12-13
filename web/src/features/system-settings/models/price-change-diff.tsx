@@ -53,7 +53,7 @@ export function PriceChangeBadge(props: { kind: PriceChangeKind }) {
     <StatusBadge
       label={t(CHANGE_LABELS[props.kind])}
       copyable={false}
-      className='shrink-0 bg-amber-500/10 px-2 text-amber-800 ring-1 ring-amber-500/25 ring-inset dark:text-amber-200'
+      className='shrink-0 bg-warning/10 px-2 text-warning ring-1 ring-warning/25 ring-inset'
     />
   )
 }
@@ -220,7 +220,7 @@ function PriceValues(props: {
                 <dd className='leading-5 font-medium break-all tabular-nums'>
                   {compared &&
                   compared.get(priceLineKey(group, line)) !== line.value ? (
-                    <mark className='rounded-sm bg-amber-500/25 px-0.5 text-inherit'>
+                    <mark className='rounded-sm bg-warning/25 px-0.5 text-inherit'>
                       {line.value}
                     </mark>
                   ) : (
@@ -255,13 +255,13 @@ export function PriceChangeCard(props: { row: ModelRow; onUndo: () => void }) {
   return (
     <section
       aria-label={t('Unsaved price changes')}
-      className='bg-muted/20 rounded-lg border'
+      className='bg-muted/20 rounded-2xl border'
     >
       <div className='flex items-center justify-between gap-3 border-b px-3 py-2'>
         <div className='flex items-center gap-2 text-sm font-medium'>
           <span
             aria-hidden='true'
-            className='size-1.5 rounded-full bg-amber-500'
+            className='size-1.5 rounded-full bg-warning'
           />
           {t('Unsaved price changes')}
         </div>
@@ -316,7 +316,7 @@ export function PriceChangesDialog(props: {
       isLoading={props.isLoading}
       handleConfirm={props.onConfirm}
     >
-      <ul className='max-h-[60dvh] divide-y overflow-y-auto rounded-lg border sm:hidden'>
+      <ul className='max-h-[60dvh] divide-y overflow-y-auto rounded-2xl sm:hidden bg-muted'>
         {props.rows.map((row) => {
           const kind = getPriceChangeKind(row)
           return (

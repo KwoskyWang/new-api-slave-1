@@ -78,7 +78,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
         onPointerDown={handleDragStart}
         onKeyDown={handleDragKeyDown}
       >
-        <HugeiconsIcon icon={Drag01Icon} strokeWidth={2} aria-hidden='true' />
+        <HugeiconsIcon icon={Drag01Icon} strokeWidth={1.5} aria-hidden='true' />
       </Button>
       {props.leading}
       <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
@@ -101,7 +101,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
         >
           <HugeiconsIcon
             icon={ArrowUp01Icon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             aria-hidden='true'
           />
         </Button>
@@ -115,7 +115,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
         >
           <HugeiconsIcon
             icon={ArrowDown01Icon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             aria-hidden='true'
           />
         </Button>
@@ -128,7 +128,7 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
         >
           <HugeiconsIcon
             icon={Cancel01Icon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             aria-hidden='true'
           />
         </Button>

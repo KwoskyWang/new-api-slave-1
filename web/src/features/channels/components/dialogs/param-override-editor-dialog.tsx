@@ -594,19 +594,19 @@ const getOperationSummary = (
 
 const getModeTagTailwind = (mode: string): string => {
   if (mode.includes('header')) {
-    return 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/20'
+    return 'bg-primary/15 text-primary border-primary/20'
   }
   if (mode.includes('replace') || mode.includes('trim')) {
-    return 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20'
+    return 'bg-primary/15 text-primary border-primary/20'
   }
   if (mode.includes('copy') || mode.includes('move')) {
-    return 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20'
+    return 'bg-primary/15 text-primary border-primary/20'
   }
   if (mode.includes('error') || mode.includes('prune')) {
-    return 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/20'
+    return 'bg-destructive/15 text-destructive border-destructive/20'
   }
   if (mode.includes('sync')) {
-    return 'bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/20'
+    return 'bg-success/15 text-success border-success/20'
   }
   return 'bg-muted text-muted-foreground'
 }
@@ -1906,7 +1906,7 @@ export function ParamOverrideEditorDialog(
                       <span
                         key={`mode_stat_${mode}`}
                         className={cn(
-                          'inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium',
+                          'inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-muted',
                           getModeTagTailwind(mode)
                         )}
                       >
@@ -1965,9 +1965,9 @@ export function ParamOverrideEditorDialog(
                               }
                             }}
                             className={cn(
-                              'cursor-pointer rounded-lg border p-2.5 transition-colors',
+                              'cursor-pointer rounded-2xl p-2.5 transition-colors bg-muted',
                               isActive
-                                ? 'border-primary bg-primary/5'
+                                ? 'border-primary/40 bg-primary/5'
                                 : 'hover:bg-muted/50',
                               isDragging && 'opacity-50',
                               isDropTarget &&
@@ -2009,7 +2009,7 @@ export function ParamOverrideEditorDialog(
                                 )}
                                 <span
                                   className={cn(
-                                    'mt-1 inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium',
+                                    'mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-muted',
                                     getModeTagTailwind(operation.mode || 'set')
                                   )}
                                 >
@@ -2338,7 +2338,7 @@ function RuleEditor(ruleEditorProps: RuleEditorProps) {
 
         {/* keep_origin */}
         {meta.keepOrigin && (
-          <div className='flex items-center justify-between rounded-lg border px-3 py-2'>
+          <div className='flex items-center justify-between rounded-2xl px-3 py-2 bg-muted'>
             <p className='text-sm font-medium'>
               {t('Keep original value (skip if target exists)')}
             </p>
@@ -2402,7 +2402,7 @@ function RuleEditor(ruleEditorProps: RuleEditorProps) {
         )}
 
         {/* Conditions */}
-        <div className='rounded-lg border p-3'>
+        <div className='rounded-2xl p-3 bg-muted'>
           <div className='mb-2 flex items-center justify-between'>
             <div className='flex items-center gap-2'>
               <span className='text-sm font-medium'>{t('Conditions')}</span>
@@ -2528,7 +2528,7 @@ function ConditionEditor(conditionEditorProps: ConditionEditorProps) {
       open={conditionEditorProps.expanded}
       onOpenChange={conditionEditorProps.onExpandedChange}
     >
-      <div className='rounded-md border'>
+      <div className='rounded-2xl border bg-muted'>
         <CollapsibleTrigger className='hover:bg-muted/50 flex w-full items-center justify-between px-3 py-2'>
           <div className='flex items-center gap-2'>
             <Badge variant='outline' className='text-[10px]'>
@@ -2678,7 +2678,7 @@ function ReturnErrorEditor(returnErrorEditorProps: ReturnErrorEditorProps) {
   const draft = returnErrorEditorProps.draft
 
   return (
-    <div className='rounded-lg border p-3'>
+    <div className='rounded-2xl p-3 bg-muted'>
       <div className='mb-2 flex items-center justify-between'>
         <span className='text-sm font-medium'>
           {t('Custom Error Response')}
@@ -2898,7 +2898,7 @@ function PruneObjectsEditor(pruneObjectsEditorProps: PruneObjectsEditorProps) {
   const draft = pruneObjectsEditorProps.draft
 
   return (
-    <div className='rounded-lg border p-3'>
+    <div className='rounded-2xl p-3 bg-muted'>
       <div className='mb-2 flex items-center justify-between'>
         <span className='text-sm font-medium'>{t('Object Prune Rules')}</span>
         <div className='flex items-center gap-1'>
@@ -3021,7 +3021,7 @@ function PruneObjectsEditor(pruneObjectsEditorProps: PruneObjectsEditorProps) {
             </div>
           </div>
 
-          <div className='bg-muted/30 mt-3 rounded-md border p-2'>
+          <div className='bg-muted/30 mt-3 rounded-2xl p-2'>
             <div className='mb-2 flex items-center justify-between'>
               <span className='text-xs font-medium'>
                 {t('Additional Conditions')}
@@ -3052,7 +3052,7 @@ function PruneObjectsEditor(pruneObjectsEditorProps: PruneObjectsEditorProps) {
                 {draft.rules.map((rule, ruleIndex) => (
                   <div
                     key={rule.id}
-                    className='bg-background rounded-md border p-2'
+                    className='bg-muted rounded-2xl p-2'
                   >
                     <div className='mb-1 flex items-center justify-between'>
                       <Badge variant='outline' className='text-[10px]'>

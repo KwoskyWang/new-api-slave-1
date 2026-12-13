@@ -449,7 +449,7 @@ export function InferenceStatusDialog(props: InferenceStatusDialogProps) {
           </div>
           <dl className='grid grid-cols-2 gap-2 text-sm sm:grid-cols-4'>
             {Object.entries(snapshot.endpoints).map(([path, endpoint]) => (
-              <div key={path} className='rounded-md border p-2'>
+              <div key={path} className='rounded-2xl p-2 bg-muted'>
                 <dt className='font-mono text-xs'>{path}</dt>
                 <dd
                   className={
@@ -478,7 +478,7 @@ export function InferenceStatusDialog(props: InferenceStatusDialogProps) {
             {snapshot.models.map((model) => (
               <div
                 key={model.id}
-                className='space-y-1 rounded-md border p-3 text-sm'
+                className='space-y-1 rounded-2xl p-3 text-sm bg-muted'
               >
                 <p className='font-medium break-all'>{model.id}</p>
                 <p className='text-muted-foreground break-all'>
@@ -523,7 +523,7 @@ export function InferenceStatusDialog(props: InferenceStatusDialogProps) {
                   return (
                     <div
                       key={`${row.label}:${row.details ?? ''}`}
-                      className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-md border p-3 text-sm'
+                      className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 rounded-2xl p-3 text-sm bg-muted'
                     >
                       <dt className='text-muted-foreground break-words'>
                         {row.label}

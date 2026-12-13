@@ -38,9 +38,9 @@ import { CommonLogMobileCard } from './common-log-mobile-card'
 
 const logTypeRowTint: Record<number, string> = {
   [LOG_TYPE_ENUM.ERROR]:
-    'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200/50 dark:border-rose-900/30',
+    'bg-destructive/40 bg-destructive/20 border-destructive/50 border-destructive/30',
   [LOG_TYPE_ENUM.REFUND]:
-    'bg-blue-50/30 dark:bg-blue-950/15 border-blue-200/50 dark:border-blue-900/30',
+    'bg-primary/30 bg-primary/15 border-primary/50 border-primary/30',
 }
 
 interface UsageLogsMobileListProps<TData> {
@@ -61,7 +61,7 @@ function UsageLogsMobileSkeleton(props: { separate: boolean }) {
       className={
         props.separate
           ? 'min-w-0 space-y-3'
-          : 'border-border/50 bg-card overflow-hidden rounded-lg border'
+          : 'border-border/50 bg-muted overflow-hidden rounded-2xl border'
       }
     >
       {[1, 2, 3].map((i) => (
@@ -69,7 +69,7 @@ function UsageLogsMobileSkeleton(props: { separate: boolean }) {
           key={i}
           className={
             props.separate
-              ? 'border-border/60 bg-card space-y-3 rounded-xl border p-3.5'
+              ? 'border-border/60 bg-muted space-y-3 rounded-2xl p-3.5'
               : 'border-border/40 space-y-2.5 border-b p-3 last:border-b-0'
           }
         >
@@ -258,7 +258,7 @@ export function UsageLogsMobileList<TData>({
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-lg border p-6'>
+      <div className='rounded-2xl p-6 bg-muted'>
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -277,7 +277,7 @@ export function UsageLogsMobileList<TData>({
       className={cn(
         logCategory === 'common'
           ? 'min-w-0 space-y-3'
-          : 'border-border/50 bg-card overflow-hidden rounded-lg border'
+          : 'border-border/50 bg-muted overflow-hidden rounded-2xl border'
       )}
     >
       {rows.map((row) => {
@@ -295,7 +295,7 @@ export function UsageLogsMobileList<TData>({
             key={row.id}
             className={cn(
               logCategory === 'common'
-                ? 'border-border/60 bg-card min-w-0 rounded-xl border p-3.5'
+                ? 'border-border/60 bg-muted min-w-0 rounded-2xl p-3.5'
                 : 'border-border/40 border-b border-l-2 border-l-transparent p-3 transition-colors last:border-b-0',
               tintClass
             )}

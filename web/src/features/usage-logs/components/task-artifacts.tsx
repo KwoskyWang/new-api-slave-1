@@ -122,7 +122,7 @@ function LegacyAudioPreview(props: { taskId: string }) {
         <HugeiconsIcon
           icon={MusicNote01Icon}
           className='text-muted-foreground size-3'
-          strokeWidth={2}
+          strokeWidth={1.5}
           aria-hidden='true'
         />
         <span className='text-foreground leading-snug group-hover:underline'>
@@ -184,7 +184,7 @@ function MediaFailure(props: { onRetry: () => void }) {
   const { t } = useTranslation()
   return (
     <Alert variant='destructive'>
-      <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden='true' />
+      <HugeiconsIcon icon={Alert02Icon} strokeWidth={1.5} aria-hidden='true' />
       <AlertTitle>{t('Media preview failed. Please try again.')}</AlertTitle>
       <AlertDescription>{t('Preview unavailable')}</AlertDescription>
       <AlertAction>
@@ -196,7 +196,7 @@ function MediaFailure(props: { onRetry: () => void }) {
         >
           <HugeiconsIcon
             icon={RefreshIcon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             data-icon='inline-start'
           />
           {t('Retry')}
@@ -251,7 +251,7 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
           <HugeiconsIcon
             icon={icon}
             className='size-4 shrink-0'
-            strokeWidth={2}
+            strokeWidth={1.5}
             aria-hidden='true'
           />
           <span className='truncate'>
@@ -286,7 +286,7 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
         >
           <HugeiconsIcon
             icon={Download01Icon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             data-icon='inline-start'
           />
           {t('Download')}
@@ -326,7 +326,7 @@ function TaskArtifacts(props: TaskArtifactsProps) {
   if (artifactsQuery.isError) {
     return (
       <Alert variant='destructive'>
-        <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden='true' />
+        <HugeiconsIcon icon={Alert02Icon} strokeWidth={1.5} aria-hidden='true' />
         <AlertTitle>{t('Failed to load artifacts')}</AlertTitle>
         <AlertDescription>{t('Preview unavailable')}</AlertDescription>
         <AlertAction>
@@ -342,7 +342,7 @@ function TaskArtifacts(props: TaskArtifactsProps) {
             ) : (
               <HugeiconsIcon
                 icon={RefreshIcon}
-                strokeWidth={2}
+                strokeWidth={1.5}
                 data-icon='inline-start'
               />
             )}
@@ -381,7 +381,7 @@ function EmptyTaskArtifacts() {
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant='icon'>
-          <HugeiconsIcon icon={File01Icon} strokeWidth={2} aria-hidden='true' />
+          <HugeiconsIcon icon={File01Icon} strokeWidth={1.5} aria-hidden='true' />
         </EmptyMedia>
         <EmptyTitle>{t('Artifacts')}</EmptyTitle>
         <EmptyDescription>{t('None')}</EmptyDescription>
@@ -448,7 +448,7 @@ export function TaskArtifactsCell(props: { log: TaskLog }) {
         >
           <HugeiconsIcon
             icon={File01Icon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             data-icon='inline-start'
           />
           {t('Artifacts')}
@@ -465,7 +465,7 @@ export function TaskArtifactsCell(props: { log: TaskLog }) {
               <HugeiconsIcon
                 icon={File01Icon}
                 className='text-muted-foreground size-4'
-                strokeWidth={2}
+                strokeWidth={1.5}
                 aria-hidden='true'
               />
               {t('Artifacts')}

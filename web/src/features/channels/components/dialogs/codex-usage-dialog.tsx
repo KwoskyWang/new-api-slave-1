@@ -436,7 +436,7 @@ const percentTextClassName: Record<
   grey: 'text-muted-foreground',
   indigo: 'text-chart-1',
   'light-blue': 'text-info',
-  'light-green': 'text-emerald-500 dark:text-emerald-300',
+  'light-green': 'text-success',
   lime: 'text-chart-3',
   orange: 'text-warning',
   pink: 'text-chart-5',
@@ -679,7 +679,7 @@ function ResetCreditItem(props: { credit: CodexResetCredit; index: number }) {
     normalizeResetCreditStatus(props.credit.status) === 'available'
 
   return (
-    <div className='bg-background rounded-lg border p-3'>
+    <div className='bg-muted rounded-2xl p-3'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='min-w-0'>
           <div className='flex flex-wrap items-center gap-2'>
@@ -766,7 +766,7 @@ function ResetCreditsPanel(props: {
   let creditsContent: ReactNode
   if (props.errorMessage) {
     creditsContent = (
-      <div className='border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-3 py-2 text-sm'>
+      <div className='border-destructive/40 bg-destructive/10 text-destructive rounded-2xl px-3 py-2 text-sm'>
         {props.errorMessage}
       </div>
     )
@@ -848,7 +848,7 @@ function ResetCreditsPanel(props: {
         </Button>
       </div>
 
-      <div className='bg-muted/30 flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between'>
+      <div className='bg-muted/30 flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center sm:justify-between'>
         <div className='min-w-0'>
           <div className='text-sm font-semibold'>{t('Reset usage window')}</div>
           <div className='text-muted-foreground mt-1 text-xs leading-5'>
@@ -1103,7 +1103,7 @@ export function CodexUsageDialog({
     >
       <div className='flex flex-col gap-4'>
         {errorMessage && (
-          <div className='rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-400'>
+          <div className='rounded-2xl border-destructive/40 px-4 py-3 text-sm text-destructive bg-destructive/30'>
             {errorMessage}
           </div>
         )}
@@ -1181,7 +1181,7 @@ export function CodexUsageDialog({
         <Collapsible
           open={showResetCredits}
           onOpenChange={handleResetCreditsOpenChange}
-          className='rounded-lg border'
+          className='rounded-2xl border bg-muted'
         >
           <CollapsibleTrigger
             render={
@@ -1277,7 +1277,7 @@ export function CodexUsageDialog({
         <Collapsible
           open={showRawJson}
           onOpenChange={setShowRawJson}
-          className='rounded-lg border'
+          className='rounded-2xl border bg-muted'
         >
           <CollapsibleTrigger
             render={
@@ -1333,7 +1333,7 @@ export function CodexUsageDialog({
                 'Use one available reset credit for this channel. The reset request is sent only after confirmation.'
               )}
             </p>
-            <div className='bg-muted/50 rounded-lg border px-3 py-2 text-xs'>
+            <div className='bg-muted/50 rounded-2xl px-3 py-2 text-xs'>
               <div className='font-medium'>{channelLabel}</div>
               <div className='text-muted-foreground mt-1'>
                 {t('Available reset credits')}: {resetCreditsText}

@@ -446,7 +446,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
                 </Reorder.Group>
               )}
             </div>
-            <div className='bg-muted/20 flex min-w-0 flex-col gap-4 self-start rounded-lg border p-4'>
+            <div className='bg-muted/20 flex min-w-0 flex-col gap-4 self-start rounded-2xl p-4'>
               {defaultUseAutoGroupField}
               <Separator />
               {maxTokenAutoGroupsField}
@@ -938,7 +938,7 @@ function GroupOverrideRules({
             <div className='space-y-3'>
               {groupGroupRatioList.map((userGroupData) => (
                 <Collapsible key={userGroupData.userGroup}>
-                  <div className='rounded-lg border'>
+                  <div className='rounded-2xl border bg-muted'>
                     <div className='flex items-center justify-between gap-2 p-3'>
                       <CollapsibleTrigger
                         render={
@@ -1425,7 +1425,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
                   {detail.incomingOverrides.map((item) => (
                     <li
                       key={item.userGroup}
-                      className='flex justify-between rounded-md border px-3 py-1.5'
+                      className='flex justify-between rounded-2xl px-3 py-1.5 bg-muted'
                     >
                       <span>
                         {t('Users in {{group}}', { group: item.userGroup })}
@@ -1448,7 +1448,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
                   {detail.outgoingOverrides.map((item) => (
                     <li
                       key={item.targetGroup}
-                      className='flex justify-between rounded-md border px-3 py-1.5'
+                      className='flex justify-between rounded-2xl px-3 py-1.5 bg-muted'
                     >
                       <span>
                         {t('When billed as {{group}}', {
@@ -1473,7 +1473,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
                   {detail.visibilityRules.map((rule) => (
                     <li
                       key={`${rule.userGroup}-${rule.visible}`}
-                      className='flex items-center justify-between rounded-md border px-3 py-1.5'
+                      className='flex items-center justify-between rounded-2xl px-3 py-1.5 bg-muted'
                     >
                       <span>
                         {rule.visible

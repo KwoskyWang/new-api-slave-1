@@ -121,7 +121,7 @@ export function PricingConversionDialog(props: {
       <div className='grid min-w-0 gap-4 md:grid-cols-2'>
         <section
           aria-label={t('Before conversion')}
-          className='min-w-0 space-y-4 rounded-lg border p-4'
+          className='min-w-0 space-y-4 rounded-2xl p-4 bg-muted'
         >
           <h3 className='font-semibold'>{t('Before conversion')}</h3>
           <dl className='space-y-3'>
@@ -148,7 +148,7 @@ export function PricingConversionDialog(props: {
         </section>
         <section
           aria-label={t('After conversion')}
-          className='border-primary/30 bg-primary/5 min-w-0 space-y-4 rounded-lg border p-4'
+          className='border-primary/30 bg-primary/5 min-w-0 space-y-4 rounded-2xl p-4'
         >
           <h3 className='font-semibold'>{t('After conversion')}</h3>
           <dl className='space-y-3'>
@@ -189,7 +189,7 @@ export function PricingConversionDialog(props: {
               </h4>
               <CopyButton value={props.preview.expression} />
             </div>
-            <pre className='bg-background rounded-md border p-3 text-xs break-words whitespace-pre-wrap'>
+            <pre className='bg-muted rounded-2xl p-3 text-xs break-words whitespace-pre-wrap'>
               <code>{props.preview.expression}</code>
             </pre>
           </div>

@@ -61,7 +61,7 @@ function ToolSurchargeMarker() {
           >
             <HugeiconsIcon
               icon={Wrench01Icon}
-              strokeWidth={2}
+              strokeWidth={1.5}
               aria-hidden='true'
             />
             <span
@@ -108,7 +108,7 @@ export function LogCostDisplay(props: LogCostDisplayProps) {
           variant='neutral'
           size='lg'
           copyable={false}
-          className='border-border/80 bg-muted/60 text-foreground rounded-md border font-semibold tabular-nums'
+          className='border-border/80 bg-muted/60 text-foreground rounded-full font-semibold tabular-nums'
         >
           {source ? (
             <Tooltip>
@@ -123,7 +123,7 @@ export function LogCostDisplay(props: LogCostDisplayProps) {
                     <HugeiconsIcon
                       icon={isSubscription ? CrownIcon : Wallet01Icon}
                       className='size-3.5'
-                      strokeWidth={2}
+                      strokeWidth={1.5}
                       aria-hidden='true'
                     />
                   </span>

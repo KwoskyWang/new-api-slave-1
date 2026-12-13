@@ -45,6 +45,55 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
+
+/* ── Global visual system (closerouter) ──────────────────────────────── */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    letter-spacing: -0.005em;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.035em;
+  }
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  svg.lucide {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  svg[stroke='currentColor'] {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@layer components {
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='popover-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='select-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='hover-card-content'],
+  [data-slot='sheet-content'],
+  [data-slot='drawer-content'] {
+    box-shadow: var(--shadow-pop);
+  }
+  [data-slot='card'] {
+    border: 1px solid var(--border);
+  }
+}
+
 /* Shiki dual themes: token colors follow dark theme (pre background stays `bg-background` on the block) */
 @layer components {
   .shiki span {

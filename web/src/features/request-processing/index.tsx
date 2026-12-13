@@ -147,7 +147,7 @@ export function RequestProcessing() {
     )
   } else {
     content = (
-      <div className='overflow-x-auto rounded-md border'>
+      <div className='overflow-x-auto rounded-2xl border bg-muted'>
         <Table aria-label={t('Request processing')}>
           <TableHeader>
             <TableRow>

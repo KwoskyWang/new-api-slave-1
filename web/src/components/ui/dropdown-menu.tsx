@@ -157,7 +157,7 @@ function DropdownMenuSubTrigger({
       {children}
       <HugeiconsIcon
         icon={ArrowRight01Icon}
-        strokeWidth={2}
+        strokeWidth={1.5}
         className='ml-auto'
       />
     </MenuPrimitive.SubmenuTrigger>
@@ -213,7 +213,7 @@ function DropdownMenuCheckboxItem({
         data-slot='dropdown-menu-checkbox-item-indicator'
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={1.5} />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -253,7 +253,7 @@ function DropdownMenuRadioItem({
         data-slot='dropdown-menu-radio-item-indicator'
       >
         <MenuPrimitive.RadioItemIndicator>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={1.5} />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

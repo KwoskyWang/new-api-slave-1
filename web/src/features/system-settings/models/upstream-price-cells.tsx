@@ -117,7 +117,7 @@ function highlightExprDiff(expr: string, base: unknown) {
     ) : (
       <mark
         key={word.index}
-        className='rounded-sm bg-amber-500/25 text-inherit'
+        className='rounded-sm bg-warning/25 text-inherit'
       >
         {word[0]}
       </mark>

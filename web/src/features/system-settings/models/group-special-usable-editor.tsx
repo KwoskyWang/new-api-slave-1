@@ -183,7 +183,7 @@ function GroupSection(props: GroupSectionProps) {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <div className='rounded-lg border'>
+      <div className='rounded-2xl border bg-muted'>
         <div className='flex items-center justify-between gap-2 p-3'>
           <CollapsibleTrigger
             render={
@@ -241,7 +241,7 @@ function GroupSection(props: GroupSectionProps) {
             {props.items.map((rule) => (
               <div
                 key={rule._id}
-                className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border p-3 sm:grid-cols-[130px_minmax(0,1fr)_minmax(0,1fr)_auto] sm:border-0 sm:p-0'
+                className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl p-3 sm:grid-cols-[130px_minmax(0,1fr)_minmax(0,1fr)_auto] sm:border-0 sm:p-0 bg-muted'
               >
                 <Select
                   value={rule.visible ? 'visible' : 'hidden'}

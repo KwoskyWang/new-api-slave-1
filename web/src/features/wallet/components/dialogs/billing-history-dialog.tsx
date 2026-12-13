@@ -153,7 +153,7 @@ export function BillingHistoryDialog({
                   (placeholder) => (
                     <div
                       key={placeholder}
-                      className='rounded-lg border p-3 sm:p-4'
+                      className='rounded-2xl p-3 sm:p-4 bg-muted'
                     >
                       <div className='flex items-start justify-between'>
                         <div className='flex-1 space-y-2'>
@@ -191,7 +191,7 @@ export function BillingHistoryDialog({
                   return (
                     <div
                       key={record.id}
-                      className='rounded-lg border p-3 sm:p-4'
+                      className='rounded-2xl p-3 sm:p-4 bg-muted'
                     >
                       {/* Header Row */}
                       <div className='flex items-start justify-between gap-2'>
@@ -259,7 +259,7 @@ export function BillingHistoryDialog({
                           <Label className='text-muted-foreground text-xs'>
                             {t('Payment')}
                           </Label>
-                          <div className='text-sm font-semibold text-red-600'>
+                          <div className='text-sm font-semibold text-destructive'>
                             {formatNumber(record.money)}
                           </div>
                         </div>

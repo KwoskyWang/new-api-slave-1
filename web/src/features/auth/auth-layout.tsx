@@ -31,32 +31,30 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='relative grid h-svh max-w-none'>
+    <div className='bg-muted flex min-h-svh flex-col items-center justify-center px-4 py-10'>
       <Link
         to='/'
-        className='absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
+        className='mb-8 flex flex-col items-center gap-3 transition-opacity hover:opacity-80'
       >
-        <div className='relative h-8 w-8'>
+        <div className='relative size-14'>
           {loading ? (
-            <Skeleton className='absolute inset-0 rounded-full' />
+            <Skeleton className='absolute inset-0 rounded-2xl' />
           ) : (
             <img
               src={logo}
               alt={t('Logo')}
-              className='h-8 w-8 rounded-full object-cover'
+              className='size-14 rounded-2xl object-cover shadow-[0_4px_16px_rgba(0,0,0,0.12)]'
             />
           )}
         </div>
         {loading ? (
           <Skeleton className='h-6 w-24' />
         ) : (
-          <h1 className='text-xl font-medium'>{systemName}</h1>
+          <h1 className='text-xl font-semibold tracking-tight'>{systemName}</h1>
         )}
       </Link>
-      <div className='container flex items-center pt-16 sm:pt-0'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8'>
-          {children}
-        </div>
+      <div className='bg-card w-full max-w-[440px] rounded-xl p-8 shadow-[0_8px_40px_rgba(0,0,0,0.08)] sm:p-10'>
+        {children}
       </div>
     </div>
   )

@@ -255,14 +255,14 @@ export function EmailSettingsSection({
                     className='grid-cols-1 gap-3 sm:grid-cols-2'
                   >
                     <Label
-                      className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
+                      className='flex cursor-pointer items-center gap-3 rounded-2xl p-4 bg-muted'
                       htmlFor='email-provider-smtp'
                     >
                       <RadioGroupItem value='smtp' id='email-provider-smtp' />
                       SMTP
                     </Label>
                     <Label
-                      className='flex cursor-pointer items-center gap-3 rounded-lg border p-4'
+                      className='flex cursor-pointer items-center gap-3 rounded-2xl p-4 bg-muted'
                       htmlFor='email-provider-resend'
                     >
                       <RadioGroupItem

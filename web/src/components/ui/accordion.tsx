@@ -60,13 +60,13 @@ function AccordionTrigger({
         {children}
         <HugeiconsIcon
           icon={ArrowDown01Icon}
-          strokeWidth={2}
+          strokeWidth={1.5}
           data-slot='accordion-trigger-icon'
           className='pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden'
         />
         <HugeiconsIcon
           icon={ArrowUp01Icon}
-          strokeWidth={2}
+          strokeWidth={1.5}
           data-slot='accordion-trigger-icon'
           className='pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline'
         />

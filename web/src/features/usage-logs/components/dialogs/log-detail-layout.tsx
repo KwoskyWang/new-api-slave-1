@@ -60,7 +60,7 @@ export function DetailSection(props: {
       <Label
         className={cn(
           'flex items-center gap-1.5 text-xs font-semibold',
-          isDanger && 'text-red-500'
+          isDanger && 'text-destructive'
         )}
       >
         {props.icon && (
@@ -72,9 +72,9 @@ export function DetailSection(props: {
       </Label>
       <div
         className={cn(
-          'min-w-0 space-y-1 overflow-hidden rounded-md border p-2.5 max-sm:p-2',
+          'min-w-0 space-y-1 overflow-hidden rounded-2xl p-2.5 max-sm:p-2 bg-muted',
           isDanger
-            ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/20'
+            ? 'border-destructive/40 bg-destructive/20'
             : 'bg-muted/30'
         )}
       >

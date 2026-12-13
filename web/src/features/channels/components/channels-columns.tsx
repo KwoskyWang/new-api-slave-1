@@ -795,7 +795,7 @@ export function useChannelsColumns(
                       <Tooltip>
                         <TooltipTrigger
                           render={
-                            <AlertTriangle className='h-3.5 w-3.5 flex-shrink-0 text-amber-500' />
+                            <AlertTriangle className='h-3.5 w-3.5 flex-shrink-0 text-warning' />
                           }
                         />
                         <TooltipContent side='top'>
@@ -893,7 +893,7 @@ export function useChannelsColumns(
                   <Tooltip>
                     <TooltipTrigger
                       render={
-                        <span className='border-border bg-muted text-primary inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border' />
+                        <span className='border-border bg-muted text-primary inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border' />
                       }
                     >
                       <MultiKeyModeIcon className='h-3 w-3' />

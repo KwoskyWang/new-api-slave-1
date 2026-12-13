@@ -100,7 +100,7 @@ function CommandInput({
         <InputGroupAddon>
           <HugeiconsIcon
             icon={SearchIcon}
-            strokeWidth={2}
+            strokeWidth={1.5}
             className='size-4 shrink-0 opacity-50'
           />
         </InputGroupAddon>
@@ -184,7 +184,7 @@ function CommandItem({
       {children}
       <HugeiconsIcon
         icon={Tick02Icon}
-        strokeWidth={2}
+        strokeWidth={1.5}
         className='ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100'
       />
     </CommandPrimitive.Item>

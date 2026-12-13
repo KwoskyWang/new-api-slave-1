@@ -31,10 +31,8 @@ import {
 } from '@/features/chat/lib/chat-links'
 
 export const Route = createFileRoute('/_authenticated/chat/$chatId')({
-  loader: async ({ params }) => {
-    if (!Number.isInteger(Number(params.chatId))) {
-      throw redirect({ to: '/dashboard' })
-    }
+  loader: async () => {
+    throw redirect({ to: '/dashboard' })
   },
   component: ChatRouteComponent,
 })

@@ -61,13 +61,13 @@ function TaskDetailsCell(props: {
           <HugeiconsIcon
             icon={ViewIcon}
             className='size-3'
-            strokeWidth={2}
+            strokeWidth={1.5}
             aria-hidden='true'
           />
           {t('View details')}
         </button>
         {props.log.fail_reason ? (
-          <span className='max-w-full truncate text-xs text-red-600 dark:text-red-400'>
+          <span className='max-w-full truncate text-xs text-destructive'>
             {translateServerText(t, props.log.fail_reason)}
           </span>
         ) : null}
@@ -215,7 +215,7 @@ export function useTaskLogsColumns(
                 copyText={taskId}
                 variant='neutral'
                 size='sm'
-                className='border-border/60 bg-muted/30 !text-foreground max-w-full truncate rounded-md border px-1.5 py-0.5 font-mono'
+                className='border-border/60 bg-muted/30 !text-foreground max-w-full truncate rounded-lg px-1.5 py-0.5 font-mono'
               />
               <span className='text-muted-foreground/60 truncate text-[11px]'>
                 {t(log.platform)} · {t(taskActionMapper.getLabel(log.action))}

@@ -221,7 +221,7 @@ function PermissionResourceRow(props: PermissionResourceRowProps) {
               className={cn(
                 'h-auto min-h-7 max-w-full font-normal whitespace-normal',
                 pressed &&
-                  'border-primary bg-primary/10! text-primary hover:bg-primary/15'
+                  'border-primary/40 bg-primary/10! text-primary hover:bg-primary/15'
               )}
             >
               {pressed && <Check aria-hidden='true' />}

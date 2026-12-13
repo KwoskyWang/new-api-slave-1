@@ -31,7 +31,7 @@ export function HowItWorks() {
       desc: t(
         'Add your API keys, set up channels and configure access permissions'
       ),
-      icon: <Settings className='size-6' strokeWidth={1.5} />,
+      icon: <Settings className='size-8' strokeWidth={1.25} />,
     },
     {
       num: '2',
@@ -39,46 +39,46 @@ export function HowItWorks() {
       desc: t(
         'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
       ),
-      icon: <Zap className='size-6' strokeWidth={1.5} />,
+      icon: <Zap className='size-8' strokeWidth={1.25} />,
     },
     {
       num: '3',
       title: t('Monitor'),
       desc: t('Track usage, costs and performance with real-time analytics'),
-      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
+      icon: <BarChart3 className='size-8' strokeWidth={1.25} />,
     },
   ]
 
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
+    <section className='relative z-10 border-b border-border/60 px-6 py-20 md:py-28'>
+      <div className='mx-auto max-w-[1200px]'>
+        <AnimateInView className='mb-12 text-center md:mb-16'>
+          <p className='text-primary mb-2 text-xs font-semibold tracking-wide uppercase'>
             {t('How It Works')}
           </p>
-          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
+          <h2 className='text-3xl leading-[1.1] font-bold tracking-[-0.035em] md:text-5xl'>
             {t('Three steps to get started')}
           </h2>
         </AnimateInView>
 
-        <div className='grid gap-8 md:grid-cols-3 md:gap-12'>
+        <div className='grid gap-4 md:grid-cols-3'>
           {steps.map((step, i) => (
             <AnimateInView
               key={step.num}
               delay={i * 150}
               animation='fade-up'
-              className='relative flex flex-col items-center text-center'
+              className='border-border/70 bg-card flex flex-col items-start rounded-xl border p-6 md:p-7'
             >
-              <div className='relative mb-6'>
-                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-2xl border transition-colors'>
-                  {step.icon}
-                </div>
-                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
+              <div className='text-primary mb-6 flex items-center gap-3'>
+                {step.icon}
+                <span className='text-muted-foreground text-sm font-medium tabular-nums'>
                   {step.num}
-                </div>
+                </span>
               </div>
-              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
-              <p className='text-muted-foreground max-w-[240px] text-sm leading-relaxed'>
+              <h3 className='mb-2 text-lg font-semibold tracking-[-0.02em]'>
+                {step.title}
+              </h3>
+              <p className='text-muted-foreground text-sm leading-relaxed'>
                 {step.desc}
               </p>
             </AnimateInView>

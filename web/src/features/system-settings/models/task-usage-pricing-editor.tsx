@@ -140,7 +140,7 @@ function TaskBillingPreview(props: TaskBillingPreviewProps) {
   const formula = `${formulaLeft} = ${formatPricingAmount(result?.total ?? 0, props.currency)}`
 
   return (
-    <div className='bg-muted/30 flex flex-col gap-3 rounded-md border p-3'>
+    <div className='bg-muted/30 flex flex-col gap-3 rounded-2xl p-3'>
       <div className='flex flex-col gap-1'>
         <h4 className='text-sm font-medium'>{t('Cost calculator')}</h4>
         <p className='text-muted-foreground text-xs'>
@@ -252,7 +252,7 @@ function TaskBillingPreview(props: TaskBillingPreviewProps) {
         </div>
       ) : null}
       {result ? (
-        <div className='border-primary/50 bg-primary/10 flex flex-col gap-2 rounded-md border p-3 text-sm'>
+        <div className='border-primary/50 bg-primary/10 flex flex-col gap-2 rounded-2xl p-3 text-sm'>
           <Badge variant='outline' className='text-xs'>
             {t('Current pricing conditions')}:{' '}
             {taskPricingConditions(
@@ -479,7 +479,7 @@ export const TaskUsagePricingEditor = memo(function TaskUsagePricingEditor(
         </AlertDescription>
       </Alert>
 
-      <div className='bg-muted/30 space-y-3 rounded-md border p-3'>
+      <div className='bg-muted/30 space-y-3 rounded-2xl p-3'>
         {editorMode === 'visual' ? (
           <>
             {enumFields.length > 0 ? (
@@ -501,7 +501,7 @@ export const TaskUsagePricingEditor = memo(function TaskUsagePricingEditor(
             ) : (
               <>
                 {allRowsFree ? (
-                  <Alert className='border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'>
+                  <Alert className='border-warning/40 bg-warning/10 text-warning'>
                     <AlertTriangle aria-hidden='true' />
                     <AlertDescription className='text-xs text-current'>
                       {t(

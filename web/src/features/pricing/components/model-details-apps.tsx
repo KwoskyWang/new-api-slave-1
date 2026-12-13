@@ -48,11 +48,11 @@ function RankBadge(props: { rank: number }) {
   const isPodium = rank <= 3
   const palette =
     rank === 1
-      ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+      ? 'text-warning bg-warning/20'
       : rank === 2
         ? 'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300'
         : rank === 3
-          ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+          ? 'text-warning bg-warning/20'
           : 'bg-muted text-muted-foreground'
   return (
     <span
@@ -71,9 +71,9 @@ function GrowthChip(props: { value: number }) {
   const isUp = value > 0
   const isDown = value < 0
   const palette = isUp
-    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+    ? 'text-success bg-success/20'
     : isDown
-      ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+      ? 'text-destructive bg-destructive/20'
       : 'bg-muted text-muted-foreground'
   const Icon = isUp ? ArrowUpRight : isDown ? ArrowDownRight : null
   const formatted = `${value > 0 ? '+' : ''}${value.toFixed(1)}%`
@@ -113,7 +113,7 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
 
   if (apps.length === 0) {
     return (
-      <div className='text-muted-foreground rounded-lg border p-6 text-center text-sm'>
+      <div className='text-muted-foreground rounded-2xl p-6 text-center text-sm bg-muted'>
         {t('No app usage data available for this model.')}
       </div>
     )
@@ -124,7 +124,7 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
   return (
     <div className='flex flex-col gap-4'>
       <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
-        <div className='bg-muted/20 rounded-lg border p-3'>
+        <div className='bg-muted/20 rounded-2xl p-3'>
           <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
             {t('Tracked apps')}
           </div>
@@ -135,7 +135,7 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
             {t('Top integrations using this model')}
           </p>
         </div>
-        <div className='bg-muted/20 rounded-lg border p-3'>
+        <div className='bg-muted/20 rounded-2xl p-3'>
           <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
             {t('Monthly tokens')}
           </div>
@@ -146,7 +146,7 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
             {t('Aggregated across the apps below')}
           </p>
         </div>
-        <div className='bg-muted/20 rounded-lg border p-3'>
+        <div className='bg-muted/20 rounded-2xl p-3'>
           <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
             {t('#1 by usage')}
           </div>
