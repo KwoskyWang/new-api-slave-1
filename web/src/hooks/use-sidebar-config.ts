@@ -20,6 +20,7 @@ import { useMemo } from 'react'
 
 import type { NavGroup, NavItem } from '@/components/layout/types'
 import { useStatus } from '@/hooks/use-status'
+import { isChannelManagerRole } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
 type SidebarSectionConfig = {
@@ -289,6 +290,11 @@ export function useSidebarConfig(navGroups: NavGroup[]): NavGroup[] {
   )
 
   const userConfig = useMemo(() => {
+    // Channel managers cannot edit the sidebar UI, but their role default
+    // sidebar_modules must still hide banned menus.
+    if (isChannelManagerRole(auth?.user?.role)) {
+      return parseUserSidebarConfig(auth?.user?.sidebar_modules)
+    }
     // If the backend marks the user as unable to configure the sidebar
     // (e.g. root accounts), skip the user overlay entirely — a stale
     // historical sidebar_modules value from a previous role would otherwise
@@ -298,7 +304,11 @@ export function useSidebarConfig(navGroups: NavGroup[]): NavGroup[] {
       return null
     }
     return parseUserSidebarConfig(auth?.user?.sidebar_modules)
-  }, [auth?.user?.permissions?.sidebar_settings, auth?.user?.sidebar_modules])
+  }, [
+    auth?.user?.permissions?.sidebar_settings,
+    auth?.user?.role,
+    auth?.user?.sidebar_modules,
+  ])
 
   const filteredNavGroups = useMemo(
     () =>

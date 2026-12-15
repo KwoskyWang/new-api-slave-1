@@ -55,6 +55,8 @@ type Channel struct {
 	ParamOverride     *string `json:"param_override" gorm:"type:text"`
 	HeaderOverride    *string `json:"header_override" gorm:"type:text"`
 	Remark            *string `json:"remark" gorm:"type:varchar(255)" validate:"max=255"`
+	OwnerUserId       int     `json:"owner_user_id" gorm:"type:int;column:owner_user_id;index;default:0"`
+	ParentChannelId   int     `json:"parent_channel_id" gorm:"type:int;column:parent_channel_id;index;default:0"`
 	// add after v0.8.5
 	ChannelInfo ChannelInfo `json:"channel_info" gorm:"type:json"`
 

@@ -103,6 +103,7 @@ type User struct {
 	AffQuota             int                        `json:"aff_quota" gorm:"type:int;default:0;column:aff_quota"`           // 邀请剩余额度
 	AffHistoryQuota      int                        `json:"aff_history_quota" gorm:"type:int;default:0;column:aff_history"` // 邀请历史额度
 	InviterId            int                        `json:"inviter_id" gorm:"type:int;column:inviter_id;index"`
+	ParentUserId         int                        `json:"parent_user_id" gorm:"type:int;column:parent_user_id;index;default:0"`
 	DeletedAt            gorm.DeletedAt             `gorm:"index"`
 	LinuxDOId            string                     `json:"linux_do_id" gorm:"column:linux_do_id;index"`
 	Setting              string                     `json:"setting" gorm:"type:text;column:setting"`
@@ -232,46 +233,87 @@ func generateDefaultSidebarConfigForRole(userRole int) string {
 		"chat":       true,
 	}
 
-	// 控制台区域 - 所有用户都可以访问
-	defaultConfig["console"] = map[string]any{
-		"enabled":    true,
-		"detail":     true,
-		"token":      true,
-		"log":        true,
-		"midjourney": true,
-		"task":       true,
+	// 控制台区域
+	if common.IsChannelManagerRole(userRole) {
+		defaultConfig["console"] = map[string]any{
+			"enabled":    true,
+			"detail":     true,
+			"token":      false,
+			"log":        true,
+			"midjourney": false,
+			"task":       false,
+			"audit":      false,
+		}
+	} else {
+		defaultConfig["console"] = map[string]any{
+			"enabled":    true,
+			"detail":     true,
+			"token":      true,
+			"log":        true,
+			"midjourney": true,
+			"task":       true,
+		}
 	}
 
-	// 个人中心区域 - 所有用户都可以访问
-	defaultConfig["personal"] = map[string]any{
-		"enabled":  true,
-		"topup":    true,
-		"personal": true,
+	// 个人中心区域
+	if common.IsChannelManagerRole(userRole) {
+		defaultConfig["personal"] = map[string]any{
+			"enabled":  true,
+			"topup":    false,
+			"personal": true,
+		}
+	} else {
+		defaultConfig["personal"] = map[string]any{
+			"enabled":  true,
+			"topup":    true,
+			"personal": true,
+		}
 	}
 
 	// 管理员区域 - 根据角色决定
-	if userRole == common.RoleAdminUser {
-		// 管理员可以访问管理员区域，但不能访问系统设置
+	switch userRole {
+	case common.RoleAdminUser:
 		defaultConfig["admin"] = map[string]any{
-			"enabled":    true,
-			"channel":    true,
-			"models":     true,
-			"redemption": true,
-			"user":       true,
-			"setting":    false, // 管理员不能访问系统设置
+			"enabled":      true,
+			"channel":      true,
+			"models":       true,
+			"redemption":   true,
+			"user":         true,
+			"subscription": true,
+			"setting":      false,
 		}
-	} else if userRole == common.RoleRootUser {
-		// 超级管理员可以访问所有功能
+	case common.RoleRootUser:
 		defaultConfig["admin"] = map[string]any{
-			"enabled":    true,
-			"channel":    true,
-			"models":     true,
-			"redemption": true,
-			"user":       true,
-			"setting":    true,
+			"enabled":      true,
+			"channel":      true,
+			"models":       true,
+			"redemption":   true,
+			"user":         true,
+			"subscription": true,
+			"setting":      true,
+		}
+	case common.RoleChannelAdmin:
+		defaultConfig["admin"] = map[string]any{
+			"enabled":      true,
+			"channel":      true,
+			"models":       false,
+			"redemption":   false,
+			"user":         true,
+			"subscription": false,
+			"setting":      false,
+		}
+	case common.RoleSubChannelAdmin:
+		defaultConfig["admin"] = map[string]any{
+			"enabled":      true,
+			"channel":      true,
+			"models":       false,
+			"redemption":   false,
+			"user":         false,
+			"subscription": false,
+			"setting":      false,
 		}
 	}
-	// 普通用户不包含admin区域
+
 
 	// 转换为JSON字符串
 	configBytes, err := common.Marshal(defaultConfig)
@@ -400,7 +442,23 @@ func GetMaxUserId() int {
 	return user.Id
 }
 
+// UserListFilter scopes admin user listings. ParentUserId nil means no parent filter.
+type UserListFilter struct {
+	ParentUserId *int
+}
+
+func applyUserListFilter(query *gorm.DB, filter UserListFilter) *gorm.DB {
+	if filter.ParentUserId != nil {
+		query = query.Where("parent_user_id = ?", *filter.ParentUserId)
+	}
+	return query
+}
+
 func GetAllUsers(pageInfo *common.PageInfo, sortOptions ...UserSortOptions) (users []*User, total int64, err error) {
+	return GetAllUsersFiltered(pageInfo, UserListFilter{}, sortOptions...)
+}
+
+func GetAllUsersFiltered(pageInfo *common.PageInfo, filter UserListFilter, sortOptions ...UserSortOptions) (users []*User, total int64, err error) {
 	// Start transaction
 	tx := DB.Begin()
 	if tx.Error != nil {
@@ -412,22 +470,21 @@ func GetAllUsers(pageInfo *common.PageInfo, sortOptions ...UserSortOptions) (use
 		}
 	}()
 
-	// Get total count within transaction
-	err = tx.Unscoped().Model(&User{}).Count(&total).Error
+	countQuery := applyUserListFilter(tx.Unscoped().Model(&User{}), filter)
+	err = countQuery.Count(&total).Error
 	if err != nil {
 		tx.Rollback()
 		return nil, 0, err
 	}
 
-	// Get paginated users within same transaction
 	order := resolveUserSortOptions(sortOptions)
-	err = order.Apply(tx.Unscoped()).Limit(pageInfo.GetPageSize()).Offset(pageInfo.GetStartIdx()).Omit("password", "access_token").Find(&users).Error
+	listQuery := applyUserListFilter(tx.Unscoped().Model(&User{}), filter)
+	err = order.Apply(listQuery).Limit(pageInfo.GetPageSize()).Offset(pageInfo.GetStartIdx()).Omit("password", "access_token").Find(&users).Error
 	if err != nil {
 		tx.Rollback()
 		return nil, 0, err
 	}
 
-	// Commit transaction
 	if err = tx.Commit().Error; err != nil {
 		return nil, 0, err
 	}
@@ -436,6 +493,10 @@ func GetAllUsers(pageInfo *common.PageInfo, sortOptions ...UserSortOptions) (use
 }
 
 func SearchUsers(keyword string, group string, role *int, status *int, startIdx int, num int, sortOptions ...UserSortOptions) ([]*User, int64, error) {
+	return SearchUsersFiltered(keyword, group, role, status, startIdx, num, UserListFilter{}, sortOptions...)
+}
+
+func SearchUsersFiltered(keyword string, group string, role *int, status *int, startIdx int, num int, filter UserListFilter, sortOptions ...UserSortOptions) ([]*User, int64, error) {
 	var users []*User
 	var total int64
 	var err error
@@ -452,7 +513,7 @@ func SearchUsers(keyword string, group string, role *int, status *int, startIdx 
 	}()
 
 	// 构建基础查询
-	query := tx.Unscoped().Model(&User{})
+	query := applyUserListFilter(tx.Unscoped().Model(&User{}), filter)
 
 	// 构建搜索条件
 	likeCondition := "username LIKE ? OR email LIKE ? OR display_name LIKE ?"

@@ -38,8 +38,17 @@ func joinPaths(absolutePath, relativePath string) string {
 }
 
 func registerChannelRoutes(apiRouter *gin.RouterGroup) {
+	upstreamSyncRoute := apiRouter.Group("/channel/upstream_sync")
+	upstreamSyncRoute.Use(middleware.RootAuth())
+	{
+		upstreamSyncRoute.GET("/jobs", controller.ListUpstreamSyncJobs)
+		upstreamSyncRoute.POST("/jobs/:id/retry", controller.RetryUpstreamSyncJob)
+		upstreamSyncRoute.DELETE("/jobs/:id", controller.DiscardUpstreamSyncJob)
+		upstreamSyncRoute.GET("/links", controller.ListUpstreamSyncLinks)
+	}
+
 	channelRoute := apiRouter.Group("/channel")
-	channelRoute.Use(middleware.AdminAuth())
+	channelRoute.Use(middleware.ChannelManagerAuth())
 
 	channelRoute.POST("/:id/key",
 		middleware.RootAuth(),

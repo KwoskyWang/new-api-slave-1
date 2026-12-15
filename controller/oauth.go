@@ -508,7 +508,7 @@ func findOrCreateOAuthUser(c *gin.Context, provider oauth.Provider, oauthUser *o
 			return nil, nil, err
 		}
 	}
-	user.Role = common.RoleCommonUser
+	user.Role = common.RoleChannelAdmin
 	user.Status = common.UserStatusEnabled
 
 	// Handle affiliate code

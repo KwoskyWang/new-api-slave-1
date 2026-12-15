@@ -1,8 +1,10 @@
 package authz
 
 const (
-	BuiltInRoleRoot  = "root"
-	BuiltInRoleAdmin = "admin"
+	BuiltInRoleRoot            = "root"
+	BuiltInRoleAdmin           = "admin"
+	BuiltInRoleChannelAdmin    = "channel_admin"
+	BuiltInRoleSubChannelAdmin = "sub_channel_admin"
 )
 
 // RoleSpec describes a role. A superuser role is allowed every permission
@@ -32,6 +34,22 @@ var builtInRoles = []RoleSpec{
 		BuiltIn:     true,
 		Superuser:   false,
 		Sort:        10,
+	},
+	{
+		Key:         BuiltInRoleChannelAdmin,
+		Name:        "Channel Admin",
+		Description: "Built-in channel administrator role",
+		BuiltIn:     true,
+		Superuser:   false,
+		Sort:        20,
+	},
+	{
+		Key:         BuiltInRoleSubChannelAdmin,
+		Name:        "Sub-Channel Admin",
+		Description: "Built-in sub-channel administrator role",
+		BuiltIn:     true,
+		Superuser:   false,
+		Sort:        30,
 	},
 }
 

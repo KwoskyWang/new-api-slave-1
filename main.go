@@ -158,6 +158,9 @@ func main() {
 		}
 	}
 
+	// Upstream new-api channel sync (create/update/delete/status) via Redis queue.
+	service.StartUpstreamChannelSyncWorker()
+
 	// Codex credential auto-refresh check every 10 minutes, refresh when expires within 1 day
 	service.StartCodexCredentialAutoRefreshTask()
 

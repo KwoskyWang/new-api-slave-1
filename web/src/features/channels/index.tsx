@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Tooltip,
   TooltipContent,
@@ -89,9 +90,18 @@ export function Channels() {
     <ChannelsProvider>
       <SectionPageLayout fixedContent>
         <SectionPageLayout.Title>
-          <span className='flex min-w-0 items-center gap-2'>
+          <span className='flex min-w-0 flex-wrap items-center gap-2'>
             <span className='truncate'>{t('Channels')}</span>
             {retryBadge}
+            {isRoot && (
+              <Button
+                size='sm'
+                variant='outline'
+                render={<Link to='/channels/upstream-sync' />}
+              >
+                {t('Upstream Sync')}
+              </Button>
+            )}
           </span>
         </SectionPageLayout.Title>
         <SectionPageLayout.Actions>

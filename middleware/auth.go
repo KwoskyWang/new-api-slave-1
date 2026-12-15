@@ -141,6 +141,32 @@ func AdminAuth() func(c *gin.Context) {
 	}
 }
 
+// ChannelManagerAuth allows sub-channel admin, channel admin, admin, and root.
+func ChannelManagerAuth() func(c *gin.Context) {
+	return func(c *gin.Context) {
+		authHelper(c, common.RoleSubChannelAdmin)
+	}
+}
+
+// ChannelAdminAuth allows channel admin, admin, and root (not sub-channel admin).
+func ChannelAdminAuth() func(c *gin.Context) {
+	return func(c *gin.Context) {
+		authHelper(c, common.RoleChannelAdmin)
+	}
+}
+
+// DenyChannelManagerRoles blocks channel admin / sub-channel admin from
+// features reserved for ordinary users or full admins.
+func DenyChannelManagerRoles() func(c *gin.Context) {
+	return func(c *gin.Context) {
+		if common.IsChannelManagerRole(c.GetInt("role")) {
+			abortWithWebMessage(c, http.StatusForbidden, "AUTH_INSUFFICIENT_PRIVILEGE", common.NewMessage("Unauthorized, insufficient privileges"))
+			return
+		}
+		c.Next()
+	}
+}
+
 func RootAuth() func(c *gin.Context) {
 	return func(c *gin.Context) {
 		authHelper(c, common.RoleRootUser)

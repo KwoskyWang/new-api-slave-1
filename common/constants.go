@@ -199,14 +199,26 @@ const (
 )
 
 const (
-	RoleGuestUser  = 0
-	RoleCommonUser = 1
-	RoleAdminUser  = 10
-	RoleRootUser   = 100
+	RoleGuestUser         = 0
+	RoleCommonUser        = 1
+	RoleSubChannelAdmin   = 5
+	RoleChannelAdmin      = 6
+	RoleAdminUser         = 10
+	RoleRootUser          = 100
 )
 
 func IsValidateRole(role int) bool {
-	return role == RoleGuestUser || role == RoleCommonUser || role == RoleAdminUser || role == RoleRootUser
+	return role == RoleGuestUser ||
+		role == RoleCommonUser ||
+		role == RoleSubChannelAdmin ||
+		role == RoleChannelAdmin ||
+		role == RoleAdminUser ||
+		role == RoleRootUser
+}
+
+// IsChannelManagerRole is true for channel admin and sub-channel admin.
+func IsChannelManagerRole(role int) bool {
+	return role == RoleChannelAdmin || role == RoleSubChannelAdmin
 }
 
 var (

@@ -244,4 +244,6 @@ func initConstantEnv() {
 		}
 	}
 	constant.TrustedRedirectDomains = trustedDomains
+
+	InitUpstreamSyncEnv()
 }

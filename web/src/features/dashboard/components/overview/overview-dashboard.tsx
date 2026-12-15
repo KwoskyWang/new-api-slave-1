@@ -54,7 +54,11 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { getUserModels } from '@/lib/api'
 import { handleServerError } from '@/lib/handle-server-error'
 import { MOTION_TRANSITION } from '@/lib/motion'
-import { ROLE } from '@/lib/roles'
+import {
+  canAccessChannelConsole,
+  isChannelManagerRole,
+  ROLE,
+} from '@/lib/roles'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -430,6 +434,8 @@ export function OverviewDashboard() {
   const remainQuota = Number(user?.quota ?? 0)
   const usedQuota = Number(user?.used_quota ?? 0)
   const isAdmin = Boolean(user?.role && user.role >= ROLE.ADMIN)
+  const isChannelManager = isChannelManagerRole(user?.role)
+  const canManageChannels = canAccessChannelConsole(user?.role)
 
   const apiKeysQuery = useQuery({
     queryKey: ['dashboard', 'overview', 'api-keys'],
@@ -437,6 +443,8 @@ export function OverviewDashboard() {
       const result = requireServerSuccess(await getApiKeys({ p: 1, size: 10 }))
       return result.success ? (result.data?.items ?? []) : []
     },
+    // Channel managers cannot use API keys; skip the banned endpoint.
+    enabled: !isChannelManager,
     staleTime: 60 * 1000,
   })
 
@@ -455,30 +463,33 @@ export function OverviewDashboard() {
   )
 
   const startSteps = useMemo<StartStep[]>(
-    () => [
-      {
-        title: t('Create API Key'),
-        description: t('Create a key for your app or service'),
-        to: '/keys',
-        icon: KeyRound,
-        completed: Boolean(preferredKey),
-      },
-      {
-        title: t('Add credits'),
-        description: t('Keep enough balance before production traffic'),
-        to: '/wallet',
-        icon: CreditCard,
-        completed: remainQuota > 0 || usedQuota > 0,
-      },
-      {
-        title: t('Send a request'),
-        description: t('Verify routing with your client'),
-        to: '/keys',
-        icon: TerminalSquare,
-        completed: requestCount > 0,
-      },
-    ],
-    [preferredKey, remainQuota, requestCount, t, usedQuota]
+    () =>
+      isChannelManager
+        ? []
+        : [
+            {
+              title: t('Create API Key'),
+              description: t('Create a key for your app or service'),
+              to: '/keys',
+              icon: KeyRound,
+              completed: Boolean(preferredKey),
+            },
+            {
+              title: t('Add credits'),
+              description: t('Keep enough balance before production traffic'),
+              to: '/wallet',
+              icon: CreditCard,
+              completed: remainQuota > 0 || usedQuota > 0,
+            },
+            {
+              title: t('Send a request'),
+              description: t('Verify routing with your client'),
+              to: '/keys',
+              icon: TerminalSquare,
+              completed: requestCount > 0,
+            },
+          ],
+    [isChannelManager, preferredKey, remainQuota, requestCount, t, usedQuota]
   )
 
   const quickActions = useMemo<QuickAction[]>(
@@ -513,8 +524,13 @@ export function OverviewDashboard() {
   )
 
   const visibleQuickActions = useMemo(
-    () => quickActions.filter((action) => !action.adminOnly || isAdmin),
-    [isAdmin, quickActions]
+    () =>
+      quickActions.filter((action) => {
+        if (action.to === '/keys' && isChannelManager) return false
+        if (action.adminOnly) return canManageChannels
+        return true
+      }),
+    [canManageChannels, isChannelManager, quickActions]
   )
 
   const heroSignals = useMemo<HeroSignal[]>(
@@ -527,7 +543,11 @@ export function OverviewDashboard() {
       },
       {
         label: t('Auth configured'),
-        value: preferredKey ? t('Secured') : t('Needs API key'),
+        value: isChannelManager
+          ? t('Secured')
+          : preferredKey
+            ? t('Secured')
+            : t('Needs API key'),
         icon: ShieldCheck,
         tone: 'success',
       },
@@ -538,7 +558,7 @@ export function OverviewDashboard() {
         tone: 'chart-4',
       },
     ],
-    [apiInfoItems.length, modelsQuery.data, preferredKey, t]
+    [apiInfoItems.length, isChannelManager, modelsQuery.data, preferredKey, t]
   )
 
   const requestExample = useMemo<RequestExample>(() => {
@@ -560,8 +580,10 @@ export function OverviewDashboard() {
   }, [apiInfoItems, modelsQuery.data, preferredKey, t])
 
   const completedStepCount = startSteps.filter((step) => step.completed).length
-  const setupComplete = completedStepCount === startSteps.length
-  const setupStatusReady = apiKeysQuery.isFetched && Boolean(user)
+  const setupComplete =
+    isChannelManager || completedStepCount === startSteps.length
+  const setupStatusReady =
+    Boolean(user) && (isChannelManager || apiKeysQuery.isFetched)
   const setupGuideExpanded =
     manualSetupGuideExpanded ?? (setupStatusReady && !setupComplete)
   const showLeftContentPanels =

@@ -2206,6 +2206,31 @@ export function ChannelMutateDrawer({
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name='parent_channel_id'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('Parent Channel ID')}</FormLabel>
+              <FormControl>
+                <Input
+                  type='number'
+                  min={0}
+                  placeholder='0'
+                  value={field.value ?? 0}
+                  onChange={(event) =>
+                    field.onChange(Number.parseInt(event.target.value || '0', 10))
+                  }
+                />
+              </FormControl>
+              <FormDescription>
+                {t('Optional parent channel within your visible channels')}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       </div>
     </div>
   )

@@ -376,6 +376,8 @@ func migrateDB() error {
 		&CasbinRule{},
 		&AuthzRole{},
 		&UserAccessToken{},
+		&ChannelUpstreamLink{},
+		&ChannelUpstreamSyncJob{},
 	)
 	if err != nil {
 		return err

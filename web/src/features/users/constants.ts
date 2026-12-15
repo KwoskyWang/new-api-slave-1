@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Shield, User, Users } from 'lucide-react'
+import { Network, Shield, User, Users } from 'lucide-react'
 
 import type { User as UserType } from './types'
 
@@ -68,6 +68,8 @@ export const getUserStatusOptions = (t: (key: string) => string) => [
 
 export const USER_ROLE = {
   USER: 1,
+  SUB_CHANNEL_ADMIN: 5,
+  CHANNEL_ADMIN: 6,
   ADMIN: 10,
   ROOT: 100,
 } as const
@@ -77,6 +79,16 @@ export const USER_ROLES = {
     labelKey: 'User',
     value: USER_ROLE.USER,
     icon: User,
+  },
+  [USER_ROLE.SUB_CHANNEL_ADMIN]: {
+    labelKey: 'Sub-Channel Admin',
+    value: USER_ROLE.SUB_CHANNEL_ADMIN,
+    icon: Network,
+  },
+  [USER_ROLE.CHANNEL_ADMIN]: {
+    labelKey: 'Channel Admin',
+    value: USER_ROLE.CHANNEL_ADMIN,
+    icon: Network,
   },
   [USER_ROLE.ADMIN]: {
     labelKey: 'Admin',
@@ -90,11 +102,35 @@ export const USER_ROLES = {
   },
 } as const
 
-export const getUserRoleOptions = (t: (key: string) => string) => [
-  { label: t('User'), value: String(USER_ROLE.USER), icon: User },
-  { label: t('Admin'), value: String(USER_ROLE.ADMIN), icon: Users },
-  { label: t('Root'), value: String(USER_ROLE.ROOT), icon: Shield },
-]
+export const getUserRoleOptions = (
+  t: (key: string) => string,
+  currentRole?: number
+) => {
+  if (currentRole === USER_ROLE.CHANNEL_ADMIN) {
+    return [
+      {
+        label: t('Sub-Channel Admin'),
+        value: String(USER_ROLE.SUB_CHANNEL_ADMIN),
+        icon: Network,
+      },
+    ]
+  }
+  return [
+    { label: t('User'), value: String(USER_ROLE.USER), icon: User },
+    {
+      label: t('Sub-Channel Admin'),
+      value: String(USER_ROLE.SUB_CHANNEL_ADMIN),
+      icon: Network,
+    },
+    {
+      label: t('Channel Admin'),
+      value: String(USER_ROLE.CHANNEL_ADMIN),
+      icon: Network,
+    },
+    { label: t('Admin'), value: String(USER_ROLE.ADMIN), icon: Users },
+    { label: t('Root'), value: String(USER_ROLE.ROOT), icon: Shield },
+  ]
+}
 
 // ============================================================================
 // Default Values

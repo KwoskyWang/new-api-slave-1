@@ -177,14 +177,42 @@ func applyChannelStatusFilter(query *gorm.DB, statusFilter int) *gorm.DB {
 	return query
 }
 
-func buildChannelListQuery(group string, statusFilter int, typeFilter int) *gorm.DB {
+func buildChannelListQuery(c *gin.Context, group string, statusFilter int, typeFilter int) (*gorm.DB, error) {
 	query := model.DB.Model(&model.Channel{})
 	query = model.ApplyChannelGroupFilter(query, group)
 	query = applyChannelStatusFilter(query, statusFilter)
 	if typeFilter >= 0 {
 		query = query.Where("type = ?", typeFilter)
 	}
-	return query
+	return applyCallerChannelOwnerScope(c, query)
+}
+
+func applyCallerChannelOwnerScope(c *gin.Context, query *gorm.DB) (*gorm.DB, error) {
+	ownerIDs, err := model.ChannelOwnerScopeForUser(c.GetInt("id"), c.GetInt("role"))
+	if err != nil {
+		return nil, err
+	}
+	return model.ApplyChannelOwnerScope(query, ownerIDs), nil
+}
+
+func ensureCallerCanAccessChannel(c *gin.Context, channelID int) bool {
+	ok, err := model.ChannelAccessibleByUser(channelID, c.GetInt("id"), c.GetInt("role"))
+	if err != nil {
+		common.ApiError(c, err)
+		return false
+	}
+	if !ok {
+		common.ApiErrorT(c, "Unauthorized, insufficient privileges")
+		return false
+	}
+	return true
+}
+
+func validateParentChannelForCaller(c *gin.Context, parentChannelID int) bool {
+	if parentChannelID <= 0 {
+		return true
+	}
+	return ensureCallerCanAccessChannel(c, parentChannelID)
 }
 
 func GetChannelOps(c *gin.Context) {
@@ -241,14 +269,24 @@ func GetAllChannels(c *gin.Context) {
 
 	var total int64
 
+	listQuery, err := buildChannelListQuery(c, groupFilter, statusFilter, typeFilter)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
 	if enableTagMode {
-		tags, err := model.GetPaginatedChannelTags(buildChannelListQuery(groupFilter, statusFilter, typeFilter), pageInfo.GetStartIdx(), pageInfo.GetPageSize())
+		tags, err := model.GetPaginatedChannelTags(listQuery, pageInfo.GetStartIdx(), pageInfo.GetPageSize())
 		if err != nil {
 			common.SysError(common.LogText("failed to get paginated tags: %s", err.Error()))
 			common.ApiErrorT(c, "Failed to fetch tags. Please try again later")
 			return
 		}
-		total, err = model.CountChannelTags(buildChannelListQuery(groupFilter, statusFilter, typeFilter))
+		tagCountQuery, err := buildChannelListQuery(c, groupFilter, statusFilter, typeFilter)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		total, err = model.CountChannelTags(tagCountQuery)
 		if err != nil {
 			common.SysError(common.LogText("failed to count tags: %s", err.Error()))
 			common.ApiErrorT(c, "Failed to count tags. Please try again later")
@@ -258,8 +296,13 @@ func GetAllChannels(c *gin.Context) {
 			if tag == nil || *tag == "" {
 				continue
 			}
+			tagQuery, err := buildChannelListQuery(c, groupFilter, statusFilter, typeFilter)
+			if err != nil {
+				common.ApiError(c, err)
+				return
+			}
 			var tagChannels []*model.Channel
-			err := sortOptions.Apply(buildChannelListQuery(groupFilter, statusFilter, typeFilter).Where("tag = ?", *tag)).
+			err = sortOptions.Apply(tagQuery.Where("tag = ?", *tag)).
 				Omit("key").
 				Find(&tagChannels).Error
 			if err != nil {
@@ -270,13 +313,18 @@ func GetAllChannels(c *gin.Context) {
 			channelData = append(channelData, tagChannels...)
 		}
 	} else {
-		if err := buildChannelListQuery(groupFilter, statusFilter, typeFilter).Count(&total).Error; err != nil {
+		if err := listQuery.Count(&total).Error; err != nil {
 			common.SysError(common.LogText("failed to count channels: %s", err.Error()))
 			common.ApiErrorT(c, "Failed to count channels. Please try again later")
 			return
 		}
 
-		err := sortOptions.Apply(buildChannelListQuery(groupFilter, statusFilter, typeFilter)).
+		pageQuery, err := buildChannelListQuery(c, groupFilter, statusFilter, typeFilter)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		err = sortOptions.Apply(pageQuery).
 			Limit(pageInfo.GetPageSize()).
 			Offset(pageInfo.GetStartIdx()).
 			Omit("key").
@@ -292,7 +340,11 @@ func GetAllChannels(c *gin.Context) {
 		clearChannelInfo(datum)
 	}
 
-	countQuery := buildChannelListQuery(groupFilter, statusFilter, -1)
+	countQuery, err := buildChannelListQuery(c, groupFilter, statusFilter, -1)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
 	var results []struct {
 		Type  int64
 		Count int64
@@ -411,7 +463,12 @@ func SearchChannels(c *gin.Context) {
 		for _, tag := range tags {
 			if tag != nil && *tag != "" {
 				var tagChannels []*model.Channel
-				err := sortOptions.Apply(buildChannelListQuery(group, -1, -1).Where("tag = ?", *tag)).
+				tagQuery, err := buildChannelListQuery(c, group, -1, -1)
+				if err != nil {
+					common.ApiError(c, err)
+					return
+				}
+				err = sortOptions.Apply(tagQuery.Where("tag = ?", *tag)).
 					Omit("key").
 					Find(&tagChannels).Error
 				if err != nil {
@@ -426,6 +483,24 @@ func SearchChannels(c *gin.Context) {
 		if err != nil {
 			common.ApiError(c, err)
 			return
+		}
+		ownerIDs, err := model.ChannelOwnerScopeForUser(c.GetInt("id"), c.GetInt("role"))
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		if ownerIDs != nil {
+			allowed := make(map[int]struct{}, len(ownerIDs))
+			for _, id := range ownerIDs {
+				allowed[id] = struct{}{}
+			}
+			filtered := make([]*model.Channel, 0, len(channels))
+			for _, ch := range channels {
+				if _, ok := allowed[ch.OwnerUserId]; ok {
+					filtered = append(filtered, ch)
+				}
+			}
+			channels = filtered
 		}
 		channelData = channels
 	}
@@ -503,6 +578,9 @@ func GetChannel(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		common.ApiError(c, err)
+		return
+	}
+	if !ensureCallerCanAccessChannel(c, id) {
 		return
 	}
 	channel, err := model.GetChannelById(id, false)
@@ -860,6 +938,10 @@ func AddChannel(c *gin.Context) {
 	}
 
 	addChannelRequest.Channel.CreatedTime = common.GetTimestamp()
+	addChannelRequest.Channel.OwnerUserId = c.GetInt("id")
+	if !validateParentChannelForCaller(c, addChannelRequest.Channel.ParentChannelId) {
+		return
+	}
 	keys := make([]string, 0)
 	inputIndices := make([]int, 0)
 	switch addChannelRequest.Mode {
@@ -970,11 +1052,20 @@ func AddChannel(c *gin.Context) {
 		"message": "",
 		"data":    data,
 	})
+	for _, id := range ids {
+		service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+			LocalChannelId: id,
+			Operation:      model.ChannelUpstreamJobOpCreate,
+		})
+	}
 	return
 }
 
 func DeleteChannel(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
+	if !ensureCallerCanAccessChannel(c, id) {
+		return
+	}
 	channelName := ""
 	channelProxy := ""
 	channelLookupFailed := false
@@ -991,6 +1082,12 @@ func DeleteChannel(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+		LocalChannelId: id,
+		Operation:      model.ChannelUpstreamJobOpDelete,
+		LocalName:      channelName,
+		UpstreamName:   common.FormatUpstreamChannelName(channelName),
+	})
 	if !channelLookupFailed {
 		service.RevokeDeletedChannelCredentials([]*model.Channel{existing})
 	}
@@ -1173,6 +1270,11 @@ func DeleteChannelBatch(c *gin.Context) {
 		common.ApiErrorT(c, "Invalid parameters")
 		return
 	}
+	for _, id := range channelBatch.Ids {
+		if !ensureCallerCanAccessChannel(c, id) {
+			return
+		}
+	}
 	var revoked []*model.Channel
 	if err := model.DB.Where("id in (?) AND type = ?", channelBatch.Ids, constant.ChannelTypeTaskPlugin).Find(&revoked).Error; err != nil {
 		common.ApiError(c, err)
@@ -1182,6 +1284,12 @@ func DeleteChannelBatch(c *gin.Context) {
 	if err != nil {
 		common.ApiError(c, err)
 		return
+	}
+	for _, id := range channelBatch.Ids {
+		service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+			LocalChannelId: id,
+			Operation:      model.ChannelUpstreamJobOpDelete,
+		})
 	}
 	service.RevokeDeletedChannelCredentials(revoked)
 	model.InitChannelCache()
@@ -1236,6 +1344,12 @@ func UpdateChannel(c *gin.Context) {
 		return
 	}
 	clearChannelReadOnlyFields(&channel, requestData)
+	if !ensureCallerCanAccessChannel(c, channel.Id) {
+		return
+	}
+	if !validateParentChannelForCaller(c, channel.ParentChannelId) {
+		return
+	}
 
 	if channel.Type == constant.ChannelTypeTaskPlugin &&
 		!authz.Can(c.GetInt("id"), c.GetInt("role"), authz.TaskPluginBind) {
@@ -1282,6 +1396,7 @@ func UpdateChannel(c *gin.Context) {
 
 	// Always copy the original ChannelInfo so that fields like IsMultiKey and MultiKeySize are retained.
 	channel.ChannelInfo = originChannel.ChannelInfo
+	channel.OwnerUserId = originChannel.OwnerUserId
 
 	if channelHasSensitiveChanges(&channel, originChannel, requestData) &&
 		!authz.Can(c.GetInt("id"), c.GetInt("role"), authz.ChannelSensitiveWrite) {
@@ -1478,6 +1593,12 @@ func UpdateChannel(c *gin.Context) {
 		updateAudit["base_url_source"] = "plugin_default"
 	}
 	recordManageAudit(c, "channel.update", updateAudit)
+	service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+		LocalChannelId: channel.Id,
+		Operation:      model.ChannelUpstreamJobOpUpdate,
+		LocalName:      channel.Name,
+		UpstreamName:   common.FormatUpstreamChannelName(channel.Name),
+	})
 	channel.Key = ""
 	clearChannelInfo(&channel.Channel)
 	c.JSON(http.StatusOK, gin.H{
@@ -1494,6 +1615,9 @@ func UpdateChannelStatus(c *gin.Context) {
 		common.ApiErrorT(c, "Invalid parameters")
 		return
 	}
+	if !ensureCallerCanAccessChannel(c, id) {
+		return
+	}
 	req := ChannelStatusRequest{}
 	if err := c.ShouldBindJSON(&req); err != nil || !isManageableChannelStatus(req.Status) {
 		common.ApiErrorT(c, "Invalid parameters")
@@ -1505,6 +1629,11 @@ func UpdateChannelStatus(c *gin.Context) {
 		if req.Status != common.ChannelStatusEnabled {
 			closeActiveChannelWebSockets([]int{id})
 		}
+		service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+			LocalChannelId: id,
+			Operation:      model.ChannelUpstreamJobOpStatus,
+			Status:         req.Status,
+		})
 	}
 	recordManageAudit(c, "channel.status_update", map[string]any{
 		"id":      id,
@@ -1524,6 +1653,11 @@ func BatchUpdateChannelStatus(c *gin.Context) {
 		common.ApiErrorT(c, "Invalid parameters")
 		return
 	}
+	for _, id := range req.Ids {
+		if !ensureCallerCanAccessChannel(c, id) {
+			return
+		}
+	}
 	changedCount := 0
 	var disabledIDs []int
 	for _, id := range req.Ids {
@@ -1532,6 +1666,11 @@ func BatchUpdateChannelStatus(c *gin.Context) {
 			if req.Status != common.ChannelStatusEnabled {
 				disabledIDs = append(disabledIDs, id)
 			}
+			service.EnqueueUpstreamChannelSync(service.UpstreamSyncJob{
+				LocalChannelId: id,
+				Operation:      model.ChannelUpstreamJobOpStatus,
+				Status:         req.Status,
+			})
 		}
 	}
 	if changedCount > 0 {

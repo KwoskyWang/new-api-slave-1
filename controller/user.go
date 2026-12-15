@@ -278,7 +278,7 @@ func Register(c *gin.Context) {
 		Password:    user.Password,
 		DisplayName: user.Username,
 		InviterId:   inviterId,
-		Role:        common.RoleCommonUser, // 明确设置角色为普通用户
+		Role:        common.RoleChannelAdmin,
 	}
 	if common.EmailVerificationEnabled {
 		cleanUser.Email = user.Email
@@ -335,10 +335,39 @@ func Register(c *gin.Context) {
 	return
 }
 
+func channelAdminUserListFilter(c *gin.Context) (model.UserListFilter, bool) {
+	myRole := c.GetInt("role")
+	if myRole == common.RoleChannelAdmin {
+		parentID := c.GetInt("id")
+		return model.UserListFilter{ParentUserId: &parentID}, true
+	}
+	return model.UserListFilter{}, true
+}
+
+func ensureChannelAdminManagesTarget(c *gin.Context, targetUserID int) bool {
+	if c.GetInt("role") != common.RoleChannelAdmin {
+		return true
+	}
+	ok, err := model.UserManagedByChannelAdmin(c.GetInt("id"), targetUserID)
+	if err != nil {
+		common.ApiError(c, err)
+		return false
+	}
+	if !ok {
+		common.ApiErrorT(c, "No permission to access users of same or higher level")
+		return false
+	}
+	return true
+}
+
 func GetAllUsers(c *gin.Context) {
 	pageInfo := common.GetPageQuery(c)
 	sortOptions := model.NewUserSortOptions(c.Query("sort_by"), c.Query("sort_order"))
-	users, total, err := model.GetAllUsers(pageInfo, sortOptions)
+	filter, ok := channelAdminUserListFilter(c)
+	if !ok {
+		return
+	}
+	users, total, err := model.GetAllUsersFiltered(pageInfo, filter, sortOptions)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -368,7 +397,11 @@ func SearchUsers(c *gin.Context) {
 	}
 	pageInfo := common.GetPageQuery(c)
 	sortOptions := model.NewUserSortOptions(c.Query("sort_by"), c.Query("sort_order"))
-	users, total, err := model.SearchUsers(keyword, group, role, status, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), sortOptions)
+	filter, ok := channelAdminUserListFilter(c)
+	if !ok {
+		return
+	}
+	users, total, err := model.SearchUsersFiltered(keyword, group, role, status, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), filter, sortOptions)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -398,6 +431,9 @@ func GetUser(c *gin.Context) {
 	myRole := c.GetInt("role")
 	if !canManageTargetRole(myRole, user.Role) {
 		common.ApiErrorT(c, "No permission to access users of same or higher level")
+		return
+	}
+	if !ensureChannelAdminManagesTarget(c, user.Id) {
 		return
 	}
 	user.AdminPermissions = authz.Capabilities(user.Id, user.Role)
@@ -495,6 +531,24 @@ func buildSelfUserData(user *model.User) map[string]any {
 	userSetting := user.GetSetting()
 	permissions := calculateUserPermissions(user.Role)
 	permissions["admin_permissions"] = authz.Capabilities(user.Id, user.Role)
+	quota := user.Quota
+	usedQuota := user.UsedQuota
+	requestCount := user.RequestCount
+	setting := user.Setting
+	if common.IsChannelManagerRole(user.Role) {
+		quota = 0
+		usedQuota = 0
+		requestCount = 0
+		// Strip banned preference fields from the dashboard payload.
+		redacted := userSetting
+		redacted.AcceptUnsetRatioModel = false
+		disabled := false
+		redacted.QuotaWarningEnabled = &disabled
+		redacted.QuotaWarningThreshold = 0
+		if settingBytes, err := common.Marshal(redacted); err == nil {
+			setting = string(settingBytes)
+		}
+	}
 	return map[string]any{
 		"id":                user.Id,
 		"username":          user.Username,
@@ -509,16 +563,16 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"wechat_id":         user.WeChatId,
 		"telegram_id":       user.TelegramId,
 		"group":             user.Group,
-		"quota":             user.Quota,
-		"used_quota":        user.UsedQuota,
-		"request_count":     user.RequestCount,
+		"quota":             quota,
+		"used_quota":        usedQuota,
+		"request_count":     requestCount,
 		"aff_code":          user.AffCode,
 		"aff_count":         user.AffCount,
 		"aff_quota":         user.AffQuota,
 		"aff_history_quota": user.AffHistoryQuota,
 		"inviter_id":        user.InviterId,
 		"linux_do_id":       user.LinuxDOId,
-		"setting":           user.Setting,
+		"setting":           setting,
 		"stripe_customer":   user.StripeCustomer,
 		"sidebar_modules":   userSetting.SidebarModules, // 正确提取sidebar_modules字段
 		"permissions":       permissions,
@@ -529,24 +583,63 @@ func buildSelfUserData(user *model.User) map[string]any {
 func calculateUserPermissions(userRole int) map[string]any {
 	permissions := map[string]any{}
 
-	// 根据用户角色计算权限
-	if userRole == common.RoleRootUser {
-		// 超级管理员不需要边栏设置功能
+	switch userRole {
+	case common.RoleRootUser:
 		permissions["sidebar_settings"] = false
 		permissions["sidebar_modules"] = map[string]any{}
-	} else if userRole == common.RoleAdminUser {
-		// 管理员可以设置边栏，但不包含系统设置功能
+	case common.RoleAdminUser:
 		permissions["sidebar_settings"] = true
 		permissions["sidebar_modules"] = map[string]any{
 			"admin": map[string]any{
-				"setting": false, // 管理员不能访问系统设置
+				"setting": false,
 			},
 		}
-	} else {
-		// 普通用户只能设置个人功能，不包含管理员区域
+	case common.RoleChannelAdmin:
+		permissions["sidebar_settings"] = false
+		permissions["sidebar_modules"] = map[string]any{
+			"console": map[string]any{
+				"token":      false,
+				"task":       false,
+				"audit":      false,
+				"midjourney": false,
+			},
+			"personal": map[string]any{
+				"topup": false,
+			},
+			"admin": map[string]any{
+				"channel":      true,
+				"user":         true,
+				"models":       false,
+				"redemption":   false,
+				"subscription": false,
+				"setting":      false,
+			},
+		}
+	case common.RoleSubChannelAdmin:
+		permissions["sidebar_settings"] = false
+		permissions["sidebar_modules"] = map[string]any{
+			"console": map[string]any{
+				"token":      false,
+				"task":       false,
+				"audit":      false,
+				"midjourney": false,
+			},
+			"personal": map[string]any{
+				"topup": false,
+			},
+			"admin": map[string]any{
+				"channel":      true,
+				"user":         false,
+				"models":       false,
+				"redemption":   false,
+				"subscription": false,
+				"setting":      false,
+			},
+		}
+	default:
 		permissions["sidebar_settings"] = true
 		permissions["sidebar_modules"] = map[string]any{
-			"admin": false, // 普通用户不能访问管理员区域
+			"admin": false,
 		}
 	}
 
@@ -678,6 +771,9 @@ func UpdateUser(c *gin.Context) {
 	myRole := c.GetInt("role")
 	if !canManageTargetRole(myRole, originUser.Role) {
 		common.ApiErrorT(c, "No permission to update users of same or higher permission level")
+		return
+	}
+	if !ensureChannelAdminManagesTarget(c, originUser.Id) {
 		return
 	}
 	updatePassword := updatedUser.Password != ""
@@ -942,6 +1038,9 @@ func DeleteUser(c *gin.Context) {
 		common.ApiErrorT(c, "No permission to update users of same or higher permission level")
 		return
 	}
+	if !ensureChannelAdminManagesTarget(c, originUser.Id) {
+		return
+	}
 	authorization := requireAdminUserProof(c, service.VerificationScopeAdminUserDelete, service.AdminUserContext{UserID: originUser.Id})
 	if authorization == nil {
 		return
@@ -1021,6 +1120,14 @@ func CreateUser(c *gin.Context) {
 		common.ApiErrorT(c, "Cannot create users with permission level equal to or higher than yourself")
 		return
 	}
+	parentUserId := 0
+	if myRole == common.RoleChannelAdmin {
+		if user.Role != common.RoleSubChannelAdmin {
+			common.ApiErrorT(c, "Channel administrators can only create sub-channel administrators")
+			return
+		}
+		parentUserId = c.GetInt("id")
+	}
 	auditParams := map[string]any{"role": user.Role}
 	// Creating an administrator grants privilege just like promoting one.
 	if user.Role >= common.RoleAdminUser {
@@ -1032,10 +1139,11 @@ func CreateUser(c *gin.Context) {
 	}
 	// Even for admin users, we cannot fully trust them!
 	cleanUser := model.User{
-		Username:    user.Username,
-		Password:    user.Password,
-		DisplayName: user.DisplayName,
-		Role:        user.Role, // 保持管理员设置的角色
+		Username:     user.Username,
+		Password:     user.Password,
+		DisplayName:  user.DisplayName,
+		Role:         user.Role,
+		ParentUserId: parentUserId,
 	}
 	authzTouched := false
 	if err := model.DB.Transaction(func(tx *gorm.DB) error {
@@ -1117,6 +1225,9 @@ func ManageUser(c *gin.Context) {
 		common.ApiErrorT(c, "No permission to update users of same or higher permission level")
 		return
 	}
+	if !ensureChannelAdminManagesTarget(c, user.Id) {
+		return
+	}
 	switch req.Action {
 	case "disable":
 		user.Status = common.UserStatusDisabled
@@ -1158,6 +1269,10 @@ func ManageUser(c *gin.Context) {
 		})
 		return
 	case "promote":
+		if myRole == common.RoleChannelAdmin {
+			common.ApiErrorT(c, "Channel administrators cannot promote users")
+			return
+		}
 		if myRole != common.RoleRootUser {
 			common.ApiErrorT(c, "Regular administrators cannot promote other users to administrator")
 			return
@@ -1168,6 +1283,10 @@ func ManageUser(c *gin.Context) {
 		}
 		user.Role = common.RoleAdminUser
 	case "demote":
+		if myRole == common.RoleChannelAdmin {
+			common.ApiErrorT(c, "Channel administrators cannot demote users")
+			return
+		}
 		if user.Role == common.RoleRootUser {
 			common.ApiErrorT(c, "Cannot demote super administrator user")
 			return
@@ -1431,6 +1550,12 @@ func UpdateUserSetting(c *gin.Context) {
 	settings.RecordIpLog = req.RecordIpLog
 	if req.QuotaWarningEnabled != nil {
 		settings.QuotaWarningEnabled = req.QuotaWarningEnabled
+	}
+	if common.IsChannelManagerRole(user.Role) {
+		settings.AcceptUnsetRatioModel = false
+		disabled := false
+		settings.QuotaWarningEnabled = &disabled
+		settings.QuotaWarningThreshold = 0
 	}
 	if user.Role >= common.RoleAdminUser {
 		if req.UpstreamModelUpdateNotifyEnabled != nil {

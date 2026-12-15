@@ -20,12 +20,14 @@ import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { Wallet } from '@/features/wallet'
+import { denyChannelManagerBeforeLoad } from '@/lib/channel-manager-guard'
 
 const walletSearchSchema = z.object({
   show_history: z.boolean().optional(),
 })
 
 export const Route = createFileRoute('/_authenticated/wallet/')({
+  beforeLoad: denyChannelManagerBeforeLoad,
   component: RouteComponent,
   validateSearch: walletSearchSchema,
 })

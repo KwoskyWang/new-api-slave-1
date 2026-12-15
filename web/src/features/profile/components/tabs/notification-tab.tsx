@@ -39,7 +39,7 @@ import {
   quotaUnitsToDollars,
 } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
-import { ROLE } from '@/lib/roles'
+import { isChannelManagerRole, ROLE } from '@/lib/roles'
 
 import { updateUserSettings } from '../../api'
 import { NOTIFICATION_METHODS } from '../../constants'
@@ -75,6 +75,7 @@ export function NotificationTab({
   const { t } = useTranslation()
   const role = profile?.role ?? 0
   const isAdmin = role >= ROLE.ADMIN
+  const isChannelManager = isChannelManagerRole(role)
   const [loading, setLoading] = useState(false)
   const [settings, setSettings] = useState(() => normalizeUserSettings())
   const [thresholdInput, setThresholdInput] = useState('')
@@ -323,7 +324,7 @@ export function NotificationTab({
               {t('Notifications to receive')}
             </h4>
             <SettingsControlGroup>
-              {quotaRemindEnabled && (
+              {quotaRemindEnabled && !isChannelManager && (
                 <>
                   <SettingsSwitchField
                     controlId='quotaWarningEnabled'
@@ -409,34 +410,36 @@ export function NotificationTab({
       <div className='border-t' />
 
       {/* Preferences Section */}
-      <div className='space-y-3'>
-        <div>
-          <h4 className='text-sm font-medium'>{t('Preferences')}</h4>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            {t('Configure your account behavior preferences')}
-          </p>
-        </div>
-
-        {/* Accept Unset Model Price */}
-        <div className='flex items-start justify-between gap-3 rounded-2xl p-3 sm:items-center sm:p-4 bg-muted'>
-          <div className='space-y-0.5'>
-            <Label htmlFor='acceptUnsetPrice'>
-              {t('Accept Unpriced Models')}
-            </Label>
-            <p className='text-muted-foreground text-xs sm:text-sm'>
-              {t('Allow using models without price configuration')}
+      {!isChannelManager && (
+        <div className='space-y-3'>
+          <div>
+            <h4 className='text-sm font-medium'>{t('Preferences')}</h4>
+            <p className='text-muted-foreground mt-1 text-xs'>
+              {t('Configure your account behavior preferences')}
             </p>
           </div>
-          <Switch
-            id='acceptUnsetPrice'
-            className='shrink-0'
-            checked={settings.accept_unset_model_ratio_model}
-            onCheckedChange={(checked) =>
-              updateField('accept_unset_model_ratio_model', checked)
-            }
-          />
+
+          {/* Accept Unset Model Price */}
+          <div className='bg-muted flex items-start justify-between gap-3 rounded-2xl p-3 sm:items-center sm:p-4'>
+            <div className='space-y-0.5'>
+              <Label htmlFor='acceptUnsetPrice'>
+                {t('Accept Unpriced Models')}
+              </Label>
+              <p className='text-muted-foreground text-xs sm:text-sm'>
+                {t('Allow using models without price configuration')}
+              </p>
+            </div>
+            <Switch
+              id='acceptUnsetPrice'
+              className='shrink-0'
+              checked={settings.accept_unset_model_ratio_model}
+              onCheckedChange={(checked) =>
+                updateField('accept_unset_model_ratio_model', checked)
+              }
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Save Button */}
       <div className='flex justify-end'>

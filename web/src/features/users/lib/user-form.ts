@@ -56,7 +56,7 @@ export const USER_FORM_DEFAULT_VALUES: UserFormValues = {
   username: '',
   display_name: '',
   password: '',
-  role: 1, // Default to common user
+  role: 1,
   quota_dollars: 0,
   group: DEFAULT_GROUP,
   remark: '',

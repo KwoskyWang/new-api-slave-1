@@ -19,7 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AuditLogs } from '@/features/usage-logs/audit'
+import { denyChannelManagerBeforeLoad } from '@/lib/channel-manager-guard'
 
 export const Route = createFileRoute('/_authenticated/usage-logs/audit')({
+  beforeLoad: denyChannelManagerBeforeLoad,
   component: AuditLogs,
 })

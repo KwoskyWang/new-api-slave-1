@@ -33,24 +33,41 @@ func TestInitSeedsBuiltInRolesAndPoliciesOnce(t *testing.T) {
 	require.NoError(t, Init(db))
 	require.NoError(t, Init(db))
 
-	// root is a superuser role and is granted everything implicitly, so only the
-	// admin baseline is written as explicit policy rows.
+	// root is a superuser role and is granted everything implicitly, so only
+	// non-superuser baselines are written as explicit policy rows.
+	expectedPolicies := len(PermissionsForRole(BuiltInRoleAdmin)) +
+		len(PermissionsForRole(BuiltInRoleChannelAdmin)) +
+		len(PermissionsForRole(BuiltInRoleSubChannelAdmin))
 	var count int64
 	require.NoError(t, db.Model(&model.CasbinRule{}).Count(&count).Error)
-	assert.Equal(t, int64(len(PermissionsForRole(BuiltInRoleAdmin))), count)
+	assert.Equal(t, int64(expectedPolicies), count)
 
 	var roles []model.AuthzRole
 	require.NoError(t, db.Order("sort asc").Find(&roles).Error)
-	require.Len(t, roles, 2)
+	require.Len(t, roles, 4)
 	assert.Equal(t, BuiltInRoleRoot, roles[0].Key)
 	assert.Equal(t, BuiltInRoleAdmin, roles[1].Key)
+	assert.Equal(t, BuiltInRoleChannelAdmin, roles[2].Key)
+	assert.Equal(t, BuiltInRoleSubChannelAdmin, roles[3].Key)
 
 	assert.True(t, Can(1, common.RoleRootUser, ChannelSensitiveWrite))
 	assert.True(t, Can(2, common.RoleAdminUser, ChannelRead))
 	assert.True(t, Can(2, common.RoleAdminUser, ChannelOperate))
 	assert.True(t, Can(2, common.RoleAdminUser, ChannelWrite))
 	assert.False(t, Can(2, common.RoleAdminUser, ChannelSensitiveWrite))
+	assert.True(t, Can(6, common.RoleChannelAdmin, ChannelRead))
+	assert.True(t, Can(6, common.RoleChannelAdmin, ChannelSensitiveWrite))
+	assert.True(t, Can(5, common.RoleSubChannelAdmin, ChannelWrite))
+	assert.True(t, Can(5, common.RoleSubChannelAdmin, ChannelSensitiveWrite))
 	assert.False(t, Can(3, common.RoleCommonUser, ChannelRead))
+}
+
+func TestResolveSubjectRolesMapsChannelManagers(t *testing.T) {
+	assert.Equal(t, []string{BuiltInRoleRoot}, resolveSubjectRoles(1, common.RoleRootUser))
+	assert.Equal(t, []string{BuiltInRoleAdmin}, resolveSubjectRoles(2, common.RoleAdminUser))
+	assert.Equal(t, []string{BuiltInRoleChannelAdmin}, resolveSubjectRoles(6, common.RoleChannelAdmin))
+	assert.Equal(t, []string{BuiltInRoleSubChannelAdmin}, resolveSubjectRoles(5, common.RoleSubChannelAdmin))
+	assert.Nil(t, resolveSubjectRoles(3, common.RoleCommonUser))
 }
 
 func TestInitOnSlaveOnlyLoadsPolicies(t *testing.T) {

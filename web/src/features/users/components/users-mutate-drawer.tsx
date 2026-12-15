@@ -158,8 +158,13 @@ export function UsersMutateDrawer({
         })
         .catch((error) => handleServerError(error, t('Failed to load')))
     } else if (open && !isUpdate) {
-      // For create, reset to defaults
-      form.reset(USER_FORM_DEFAULT_VALUES)
+      form.reset({
+        ...USER_FORM_DEFAULT_VALUES,
+        role:
+          currentUser?.role === ROLE.CHANNEL_ADMIN
+            ? ROLE.SUB_CHANNEL_ADMIN
+            : USER_FORM_DEFAULT_VALUES.role,
+      })
     }
   }, [open, isUpdate, currentRow, form, t])
 
@@ -336,10 +341,27 @@ export function UsersMutateDrawer({
                       <FormItem>
                         <FormLabel>{t('Role')}</FormLabel>
                         <Select
-                          items={[
-                            { value: '1', label: t('Common User') },
-                            { value: '10', label: t('Admin') },
-                          ]}
+                          items={
+                            currentUser?.role === ROLE.CHANNEL_ADMIN
+                              ? [
+                                  {
+                                    value: '5',
+                                    label: t('Sub-Channel Admin'),
+                                  },
+                                ]
+                              : [
+                                  { value: '1', label: t('Common User') },
+                                  {
+                                    value: '5',
+                                    label: t('Sub-Channel Admin'),
+                                  },
+                                  {
+                                    value: '6',
+                                    label: t('Channel Admin'),
+                                  },
+                                  { value: '10', label: t('Admin') },
+                                ]
+                          }
                           onValueChange={(value) =>
                             value !== null &&
                             field.onChange(Number.parseInt(value))
@@ -353,15 +375,31 @@ export function UsersMutateDrawer({
                           </FormControl>
                           <SelectContent alignItemWithTrigger={false}>
                             <SelectGroup>
-                              <SelectItem value='1'>
-                                {t('Common User')}
-                              </SelectItem>
-                              <SelectItem value='10'>{t('Admin')}</SelectItem>
+                              {currentUser?.role === ROLE.CHANNEL_ADMIN ? (
+                                <SelectItem value='5'>
+                                  {t('Sub-Channel Admin')}
+                                </SelectItem>
+                              ) : (
+                                <>
+                                  <SelectItem value='1'>
+                                    {t('Common User')}
+                                  </SelectItem>
+                                  <SelectItem value='5'>
+                                    {t('Sub-Channel Admin')}
+                                  </SelectItem>
+                                  <SelectItem value='6'>
+                                    {t('Channel Admin')}
+                                  </SelectItem>
+                                  <SelectItem value='10'>{t('Admin')}</SelectItem>
+                                </>
+                              )}
                             </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormDescription>
-                          {t("Set the user's role (cannot be Root)")}
+                          {currentUser?.role === ROLE.CHANNEL_ADMIN
+                            ? t('Channel administrators can only create sub-channel administrators')
+                            : t("Set the user's role (cannot be Root)")}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
